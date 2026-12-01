@@ -95,7 +95,10 @@ def probe_online_torrent() -> dict[str, str]:
     >>>
 
     """
-    url = "https://gitlab.inria.fr/api/v4/projects/rrichard%2Fmendevi/repository/tree?path=dataset"
+    url = (
+        "https://gitlab.inria.fr/api/v4/projects/rrichard%2Fmendevi/repository/tree"
+        "?path=dataset&per_page=100"
+    )
     req = requests.get(url, timeout=60)
     req.raise_for_status()
     all_files = req.json()
