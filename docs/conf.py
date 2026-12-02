@@ -5,9 +5,12 @@
 
 # -- Path setup --------------------------------------------------------------
 import datetime as dt
+import importlib
 import pathlib
+import pprint
 import shutil
 import sys
+import types
 
 root = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root))
@@ -47,7 +50,27 @@ todo_include_todos = True
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 mathjax_path = "https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"
 
-# -- Set light mode by default ----------------------------------------------
+# -- Nice constant display ---------------------------------------------------
+def module_constants(modname: str) -> list[str]:
+    """Return the public constants of a module, reject imports, classes, functions and modules."""
+    mod = importlib.import_module(modname)
+    excluded = (types.ModuleType, type, types.FunctionType, types.BuiltinFunctionType)
+    return [
+        name for name, value in vars(mod).items()
+        if not name.startswith("__") and not isinstance(value, excluded)
+    ]
+
+def const_repr(modname: str, name: str) -> str:
+    """Return a pretty-printed representation of a module constant."""
+    value = getattr(importlib.import_module(modname), name)
+    return pprint.pformat(value, width=76, sort_dicts=False)
+
+autosummary_context = {
+    "module_constants": module_constants,
+    "const_repr": const_repr,
+}
+
+# -- Set light mode by default -----------------------------------------------
 default_dark_mode = False
 
 # -- API Autogeneration ------------------------------------------------------

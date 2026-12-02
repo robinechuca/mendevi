@@ -5,7 +5,6 @@
 
 .. automodule:: {{ fullname }}
 
-
    {% block classes %}
    {% if classes %}
    .. rubric:: {{ _('Classes') }}
@@ -40,6 +39,22 @@
    {% for item in exceptions %}
       {{ item }}
    {%- endfor %}
+   {% endif %}
+   {% endblock %}
+
+   {% block constants %}
+   {% set consts = module_constants(fullname) %}
+   {% if consts %}
+   .. rubric:: {{ _('Constants') }}
+
+   {% for item in consts %}
+   .. py:data:: {{ fullname }}.{{ item }}
+
+      .. code-block:: python
+
+         {{ const_repr(fullname, item) | indent(9) }}
+
+   {% endfor %}
    {% endif %}
    {% endblock %}
 

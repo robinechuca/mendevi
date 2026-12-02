@@ -263,12 +263,15 @@ def get_transcode_cmd(src: pathlib.Path, dst: pathlib.Path, **kwargs: dict) -> C
 def quality_to_rate(kwargs: dict[str]) -> int:
     """Return the absolute target bitrate in kbit/s.
 
-    Based on https://twitch-overlay.fr/quelle-connexion-internet-choisir-pour-streamer-sur-twitch/
-    and https://bitmovin.com/blog/video-bitrate-streaming-hls-dash/
-
-    You can plot the bitrate with: mendevi plot mendevi.db -x bitrate -y psnr -f 'mode = "crf"'
-
+    The bitrate values were set empirically by looking back
+    the bitrates obtained by encodings at different crf.
     The flow margin is taken to be twice as small and twice as large as the recommendations.
+
+    mendevi plot mendevi.db -x bitrate -y psnr -f 'mode = "crf"'
+
+    The flow rates explored are broader than those recommended by Apple.
+    ``HTTP Live Streaming (HLS) authoring specification for Apple devices``
+    https://developer.apple.com/streaming/hls-authoring-specification-for-apple-devices.html
     """
     quality = kwargs["quality"]
     assert isinstance(quality, float), quality.__class__.__name__
