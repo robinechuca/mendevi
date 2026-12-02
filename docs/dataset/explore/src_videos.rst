@@ -14,9 +14,30 @@ Source videos
 
 You can access the **uhd4k lossless** encoded source **videos** via the following torrents:
 
-* `bbb.mp4 <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/video/bbb.mp4.torrent?inline=false>`_ (101 Go).
-* `ctc <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_ (140 Go).
-* `inter4K <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/inter4k.torrent?inline=false>`_ (16 Go).
+* `bbb.mp4.torrent <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/video/bbb.mp4.torrent?inline=false>`_ (101 Go).
+    * resolution: 4k (:math:`4000\times2250`), SAR ``1:1``
+    * framerate: 60 Hz
+    * duration: 10 min
+    * codec: av1 lossless profile high
+    * format container: ``mp4``
+    * pixel format: ``gbrp`` (ie rgb 32 bit)
+    * colorspace: ``gbr/bt709/iec61966-2-1``, full range
+* 30 videos `ctc.torrent <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_ (140 Go).
+    * resolution: 4k
+    * framerate: 60 Hz
+    * duration: approx 5 s
+    * codec: h264 lossless profile high
+    * format container: ``mkv``
+    * pixel format: ``yuv420p10le``
+    * colorspace: ``yuv/bt2020/smpte2084``, limited range
+* 1000 videos `inter4k.torrent <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/inter4k.torrent?inline=false>`_ (16 Go).
+    * resolution: 4k (:math:`3840\times2160`), SAR ``1:1``
+    * framerate: 60 Hz
+    * duration: 5 s
+    * codec: h264 lossly profile high
+    * format container: ``mp4``
+    * pixel format: ``yuv420p``
+    * colorspace: ``yuv/bt709/bt1361``, range no specified
 
 All information relating to copyright, sources and content can be found directly in the video metadata.
 You can view this by using ``ffprobe``.

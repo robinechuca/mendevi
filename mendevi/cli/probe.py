@@ -86,7 +86,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     help="Compute the 611 yuv SSIM gauss win 11x11 sigma 1.5 or not.",
 )
 @click.option(
-    "--tc-dct/--no-tc-dtc",
+    "--tc-dct/--no-tc-dct",
     default=True,
     help="Compute the TC of EVCA temporal complexity, or not.",
 )
