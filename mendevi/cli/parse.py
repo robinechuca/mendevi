@@ -94,7 +94,7 @@ class PixelParamType(click.ParamType):
     def convert(self, value: str, param: click.Option, ctx: click.Context) -> str:
         """Normalize pixel format."""
         value = value.lower()
-        if not re.fullmatch(r"yuv4[24][024]p(?:10le|12le)?", value):
+        if not re.fullmatch(r"yuvj?4[24][024]p(?:10le|12le)?", value):
             self.fail(f"{value!r} is not a valid pixel format", param, ctx)
         return value
 

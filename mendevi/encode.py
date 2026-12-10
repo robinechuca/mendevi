@@ -91,7 +91,6 @@ def encode(src: pathlib.Path, **kwargs: dict) -> tuple[pathlib.Path, str, str, d
         dst = src_ram.parent / f"{uuid.uuid4().hex}.mp4"
 
         # get cmd
-        print(f"JUSTE AVANT get_transcode_cmd: {kwargs}")
         cmd = get_transcode_cmd(src_ram, dst, **kwargs)
         user_cmd = apply_callback(cmd, **kwargs)
 
@@ -160,7 +159,6 @@ def encode_and_store(
 
     """
     # transcode the video
-    print(f"JUSTE AVANT encode: {kwargs}")
     dst, cmd, log, activity = encode(src, **kwargs)
 
     with (

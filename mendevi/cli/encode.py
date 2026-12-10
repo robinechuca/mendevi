@@ -318,7 +318,6 @@ def main(videos: tuple, database: str | None = None, **kwargs: dict) -> None:
         values = dict(zip(["video", *keys], values_, strict=True), repeat=values_[0])
         values["repeat"] = repeat
         values["fps"] = values["fps"] or get_rate_video(values["video"])
-        print(f"JUSTE AVANT get_pix_fmt: {values}, {get_pix_fmt(values['video'])}")
         values["pix_fmt"] = values["pix_fmt"] or get_pix_fmt(values["video"])
         values["resolution"] = values["resolution"] or get_resolution(values["video"])
         values["src_vid_id"] = kwargs["src_vid_id"][values["video"]]
@@ -327,7 +326,6 @@ def main(videos: tuple, database: str | None = None, **kwargs: dict) -> None:
         if done.get(key, 0) > values["repeat"]:
             continue
         with Printer(f"Encode {i+1}/{kwargs["repeat"]*len(loops)}...", color="cyan") as prt:
-            print(f"JUSTE AVANT encode_and_store: {values}")
             encode_and_store(database, env_id, values.pop("video"), ram=kwargs["ram"], **values)
             done[key] = done.get(key, 0) + 1
             prt.print_time()
