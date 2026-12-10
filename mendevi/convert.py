@@ -29,7 +29,7 @@ def filter_best_order(
     fps : fractions.Fraction, optional
         The new framerate.
     pix_fmt : str, optional
-        The new pixel format, it has to match the regex ``yuv4[24][024]p(?:10le|12le)?``.
+        The new pixel format, it has to match the regex ``yuvj?4[24][024]p(?:10le|12le)?``.
     resolution : tuple[int, int], optional
         The new (height, width) video shape.
 
@@ -70,7 +70,7 @@ def filter_best_order(
         assert fps > 0, fps
     if pix_fmt is not None:
         assert isinstance(pix_fmt, str), pix_fmt.__class__.__name__
-        assert re.fullmatch(r"(?:rgb24)|(?:yuv4[24][024]p)(?:10le|12le)?", pix_fmt), pix_fmt
+        assert re.fullmatch(r"(?:rgb24)|(?:yuvj?4[24][024]p)(?:10le|12le)?", pix_fmt), pix_fmt
     if resolution is not None:
         assert isinstance(resolution, tuple), resolution.__class__.__name__
         assert len(resolution) == 2, resolution
