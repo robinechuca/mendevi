@@ -300,7 +300,6 @@ preparation
         --enable-libcaca
         --enable-libcdio
         --enable-libdav1d
-        --enable-libdrm
         --enable-libfdk-aac
         --enable-libflite
         --enable-libfontconfig
@@ -338,7 +337,6 @@ preparation
         --enable-libzimg
         --enable-libzvbi
         --enable-nonfree
-        --enable-opengl
         --enable-openssl
         --enable-vaapi
         --enable-version3

@@ -21,7 +21,7 @@ Allows you to see the impact of the color space on compression and energy.
       - :ref:`enc_encoder`
       - :math:`4`
     * - host
-      - ``paradoxe-30``
+      - ``paradoxe-16``
       - :ref:`env_hostname`
       - :math:`1`
     * - metrics
@@ -235,4 +235,6 @@ Reproduce
         done
     done
     mendevi encode -c libsvtav1 -c libx264 -c libx265 -c libvvenc -e fast -e medium reference*
-    mendevi probe --ref reference_park_joy_fhd.mp4 reference* sample*
+    mendevi probe --ref reference_park_joy_sd.mp4 reference*_sd.mp4
+    mendevi probe --ref reference_park_joy_fhd.mp4 reference*_fhd.mp4
+    mendevi probe sample*
