@@ -278,7 +278,7 @@ def get_libvvdec_version() -> str:
 
     """
     try:
-        sample = create_video_sample("vvc", "yuv420p")
+        sample = create_video_sample("libvvenc", "yuv420p")
     except RuntimeError:
         return ""
     out = subprocess.run(

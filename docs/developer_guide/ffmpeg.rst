@@ -166,6 +166,7 @@ vvc
         -DCMAKE_INSTALL_PREFIX="$HOME/ffmpeg_build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS"
     PATH="$HOME/bin:$PATH" make
     make install
+    cp ../bin/release-static/vvencapp "$HOME/bin/"
 
     # vvdec (https://github.com/fraunhoferhhi/vvdec/wiki/Integration-in-FFmpeg)
     cd $HOME/ffmpeg_sources
@@ -175,6 +176,7 @@ vvc
         -DCMAKE_INSTALL_PREFIX="$HOME/ffmpeg_build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DVVDEC_INSTALL_VVDECAPP=ON -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS"
     PATH="$HOME/bin:$PATH" make
     make install
+    cp ../bin/release-static/vvdecapp "$HOME/bin/"
 
 GPU \*_nvenc \*_nvdec
 ^^^^^^^^^^^^^^^^^^^^^

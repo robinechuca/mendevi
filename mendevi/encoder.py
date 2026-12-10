@@ -21,7 +21,7 @@ def decorator_pix_fmt(func: typing.Callable) -> typing.Callable:
     def decorated_func(**kwargs: dict) -> tuple[list[str], str, list[str]]:
         cmd = func(**kwargs)
         if (
-            kwargs["pix_fmt"] != "yuv420p"
+            kwargs["pix_fmt"] not in {"yuv420p", "yuvj420p"}
             and not support_pix_fmt(kwargs["encoder"], kwargs["pix_fmt"])
         ):
             return [], "format=yuv420p", cmd
@@ -434,11 +434,11 @@ def _encode_libvvenc_hdr_patch(func: typing.Callable) -> typing.Callable:
     def decorated_func(**kwargs: dict) -> tuple[list[str], str, list[str]]:
         general, vid_filter, cmd = func(**kwargs)
         if vid_filter == "format=yuv420p":
-            import ipdb; ipdb.set_trace()
+            return general, "format=yuv420p,setparams=color_trc=unknown", cmd
         return general, vid_filter, cmd
     return decorated_func
 
-@_encode_libvvenc_hdr_patch
+# @_encode_libvvenc_hdr_patch
 @decorator_pix_fmt
 def _encode_libvvenc(**kwargs: dict) -> list[str]:
     """Return the ffmpeg arguments."""
@@ -453,8 +453,9 @@ def _encode_libvvenc(**kwargs: dict) -> list[str]:
             msg = f"only the mode 'crf', 'cbr' and 'qp' allow, not {kwargs['mode']}"
             raise ValueError(msg)
     bit = int(re.search(r"(?P<bit>\d+)le", kwargs["pix_fmt"] + "8le")["bit"])
-    # in 8 bit, add -vf format=yuv420p,setparams=color_trc=unknown
-    # in version 1.15.0,
+    # in version 1.15.0, 8bit is not compatible with hdr transfer function,
+    # we got the error: "InternalBitDepth must be at least 10 bit for HDR"
+    # a durty patch consists in adding the filer "-vf setparams=color_trc=unknown"
     return [
         "libvvenc",
         *quality,

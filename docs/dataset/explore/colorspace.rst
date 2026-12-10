@@ -226,8 +226,6 @@ Reproduce
 
 .. code:: shell
 
-    # -vf format=yuv420p,setparams=color_trc=unknown
-
     for prim in bt601 bt709 bt2020; do
         for trans in linear bt470m gamma22 gamma28 smpte2084; do
             mendevi prepare park_joy.mkv -p sd --primaries $prim --transfer $trans --range tv
@@ -236,7 +234,8 @@ Reproduce
             mendevi prepare park_joy.mkv -p fhd --primaries $prim --transfer $trans --range pc
         done
     done
-    mendevi encode -c libsvtav1 -c libx264 -c libx265 -c libvvenc -e fast -e medium reference*
+    mendevi encode -c libsvtav1 -c libx264 -c libx265 -c libvvenc -e fast -e medium reference!(*smpte2084*sd*)
+    mendevi encode -c libsvtav1 -c libx264 -c libx265 -e fast -e medium reference*
     mendevi probe --ref reference_park_joy_sd.mp4 reference*_sd.mp4
     mendevi probe --ref reference_park_joy_fhd.mp4 reference*_fhd.mp4
     mendevi probe sample*
