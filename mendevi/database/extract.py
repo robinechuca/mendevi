@@ -158,7 +158,7 @@ class SqlLinker:
         # find all possible junctions
         dst_tables = {s.split(".")[0] for s in self.select}
         joins: dict[str] = {}
-        for src_table in {t for j in JOIN.values() for t in j}:
+        for src_table in {*j for j in JOIN.values()}:
             join: set[str] = set()
             for dst_table in dst_tables - {src_table}:
                 if dst_table not in JOIN:

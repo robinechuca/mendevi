@@ -10,7 +10,7 @@ import click
 import orjson
 import tqdm
 from context_verbose import Printer
-from cutcutcodec.utils import mround
+lazy import cutcutcodec
 
 from mendevi.database.meta import merge_extractors
 
@@ -20,7 +20,7 @@ from .parse import parse_videos_database
 def _round(value: object) -> object:
     """Alias to cutcutcodec mround for float only."""
     if isinstance(value, float):
-        return mround(value)
+        return cutcutcodec.utils.mround(value)
     return value
 
 
@@ -104,7 +104,7 @@ def main(database: str, **kwargs: dict) -> None:
             prt.print("read 'encode' and 'metric' extractor")
             # from mendevi.database.meta import get_extractor
             # from mendevi.database.extract import SqlLinker
-            # select = {s for lbl in atom_names for s in get_extractor(lbl).func.select}
+            # select = {*get_extractor(lbl).func.select for lbl in atom_names}
             # for query in SqlLinker(*select).sql:
             #     print(query)
             count = conn.execute("SELECT COUNT(*) FROM t_enc_encode").fetchone()["COUNT(*)"]

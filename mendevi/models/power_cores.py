@@ -6,7 +6,7 @@
 import logging
 
 import numpy as np
-import torch
+lazy import torch
 
 from mendevi.models import Model
 

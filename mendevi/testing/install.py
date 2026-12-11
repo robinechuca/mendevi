@@ -11,7 +11,7 @@ import re
 import subprocess
 
 import av
-import torch
+lazy import torch
 
 VERSION_MIN = 6
 VERSION_MAX = 9

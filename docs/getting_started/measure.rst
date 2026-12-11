@@ -299,48 +299,51 @@ To see all available options, type
 
     .. code-block:: console
 
-        Usage: mendevi decode [OPTIONS] [VIDEOS]...
+      Usage: mendevi decode [OPTIONS] [VIDEOS]...
 
-          Measures activity during decoding.
+        Measures activity during decoding.
 
-          Parameters
-          ----------
-          videos : tuple[pathlike], optional
-              All videos to be decoded. It can be a glob expression, a directory or a file path.
-          database : pathlike, optional
-              The path to the database where all measurements are stored.
-              If a folder is provided, the database is created inside this folder.
-          ``**kwargs``: dict
-              Please refer to the detailed arguments below.
-          repeat : int, default=5
-              The number of times the experiment is repeated on this environment.
-              This allows us to estimate the variance of measurements.
-          resolution : tuple[int, int], optional
-              If provided, the decoded video will be reshaped on fly.
-              If this argument is not provided, the resolution remains unchanged.
-          filter : str, optional
-              The additional ffmpeg video filter (after the -vf command)
-              to be applied immediately after decoding and before other conversions.
-          family : tuple[str], default=("cpu",)
-              The nature of the decoder.
-              "cpu" is always working, and "cuvid" requires compatible nvidia gpu.
-          callback : str, optional
-              The name of the custom function to change the cmd, the signature must match:
-              def any(cmd: CmdFFMPEG, **kwargs) -> list[str] | str | CmdFFMPEG:
-                  ...
-          ram : float
-              The threshold for deciding where to copy videos. Copy in /dev/shm if
-              ``available_ram_memory > ram * video_size``, otherwise, copy to the /tmp folder.
+        Parameters
+        ----------
+        videos : tuple[pathlike], optional
+            All videos to be decoded. It can be a glob expression, a directory or a file path.
+        database : pathlike, optional
+            The path to the database where all measurements are stored.
+            If a folder is provided, the database is created inside this folder.
+        \*\*kwargs: dict
+            Please refer to the detailed arguments below.
+        repeat : int, default=5
+            The number of times the experiment is repeated on this environment.
+            This allows us to estimate the variance of measurements.
+        resolution : tuple[int, int], optional
+            If provided, the decoded video will be reshaped on fly.
+            If this argument is not provided, the resolution remains unchanged.
+        filter : str, optional
+            The additional ffmpeg video filter (after the -vf command)
+            to be applied immediately after decoding and before other conversions.
+        family : tuple[str], default=("cpu",)
+            The nature of the decoder, by default, "cpu" is always working on all devices.
+            Here is the list of set-top boxes supported within each product family:
+                *cpu: libdav1d(av1), libaom-av1(av1), h264(h264), libopenh264(h264), hevc(hevc), libvpx-vp9(vp9), vp9(vp9), libvvdec(vvc), vvc(vvc)
+                *cuvid: av1_cuvid(av1), h264_cuvid(h264), hevc_cuvid(hevc), vp9_cuvid(vp9), vvc_cuvid(vvc)
+                *vaapi: vaapi(av1), vaapi(h264), vaapi(hevc), vaapi(vp9), vaapi(vvc)
+        callback : str, optional
+            The name of the custom function to change the cmd, the signature must match:
+            def any(cmd: CmdFFMPEG, \*\*kwargs) -> list[str] | str | CmdFFMPEG:
+                ...
+        ram : float
+            The threshold for deciding where to copy videos. Copy in /dev/shm if
+            ``available_ram_memory > ram * video_size``, otherwise, copy to the /tmp folder.
 
-        Options:
-          -d, --database PATH         The database path.
-          -r, --repeat INTEGER        The number of times the decoding is repeated on
-                                      this machine.
-          --resolution RESOLUTION     The optional video shape conversion during
-                                      decoding.
-          --filter TEXT               The ffmpeg filter to apply on fly.
-          --family [cpu|vaapi|cuvid]  The family of decoders.
-          --callback CALLBACK         User defined function to adapt the cmd.
-          --ram RAM                   'yes', 'no' or threshold: To manage video copy
-                                      in ramdisk or local disk.
-          --help                      Show this message and exit.
+      Options:
+        -d, --database PATH         The database path.
+        -r, --repeat INTEGER        The number of times the decoding is repeated on
+                                    this machine.
+        --resolution RESOLUTION     The optional video shape conversion during
+                                    decoding.
+        --filter TEXT               The ffmpeg filter to apply on fly.
+        --family [cpu|cuvid|vaapi]  The family of decoders.
+        --callback CALLBACK         User defined function to adapt the cmd.
+        --ram RAM                   'yes', 'no' or threshold: To manage video copy
+                                    in ramdisk or local disk.
+        --help                      Show this message and exit.

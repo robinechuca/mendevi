@@ -8,11 +8,11 @@ import logging
 import pathlib
 import sqlite3
 
-import cutcutcodec
 import numpy as np
 import orjson
 from context_verbose import Printer
 from flufl.lock import Lock
+lazy import cutcutcodec
 
 from mendevi.database.serialize import list_to_binary
 from mendevi.utils import compute_video_hash

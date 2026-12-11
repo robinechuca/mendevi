@@ -12,9 +12,9 @@ https://management-datascience.org/articles/24197/
 https://labex.io/fr/tutorials/gaussian-process-regression-and-classification-71104
 """
 
-import torch
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import ConstantKernel, Matern, WhiteKernel
+lazy import torch
 
 from .base import Model
 

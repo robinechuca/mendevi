@@ -420,25 +420,6 @@ def _encode_libvpx_vp9(**kwargs: dict) -> list[str]:
     ]
 
 
-def _encode_libvvenc_hdr_patch(func: typing.Callable) -> typing.Callable:
-    """In the version 1.15.0 of vvenc, 8bit is not compatible with hdr transfer.
-
-    For example, we can get the libvvenc error:
-    Parameter Check Error: InternalBitDepth must be at least 10 bit for HDR
-    [libvvenc @ 0x56368028abc0] cannot open libvvenc encoder:
-
-    The idear of this patch is to suppress the transfer metadata in this specific situation
-    to trap the libvvenc encoder.
-    """
-    @functools.wraps(func)
-    def decorated_func(**kwargs: dict) -> tuple[list[str], str, list[str]]:
-        general, vid_filter, cmd = func(**kwargs)
-        if vid_filter == "format=yuv420p":
-            return general, "format=yuv420p,setparams=color_trc=unknown", cmd
-        return general, vid_filter, cmd
-    return decorated_func
-
-# @_encode_libvvenc_hdr_patch
 @decorator_pix_fmt
 def _encode_libvvenc(**kwargs: dict) -> list[str]:
     """Return the ffmpeg arguments."""

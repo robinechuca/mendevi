@@ -5,7 +5,7 @@ Colorspace Dataset
 
 Allows you to see the impact of the color space on compression and energy.
 
-.. list-table:: The parameters of this database
+.. list-table:: The encoding parameters of this database
     :header-rows: 1
 
     * - Name
@@ -24,7 +24,7 @@ Allows you to see the impact of the color space on compression and energy.
       - ``paradoxe-16``
       - :ref:`env_hostname`
       - :math:`1`
-    * - metrics
+    * - metric
       - ``psnr``, ``ssim``
       - :ref:`t_met_metric`
       -
@@ -60,6 +60,18 @@ Allows you to see the impact of the color space on compression and energy.
       - :math:`\prod`
       - total number of points
       - :math:`15360`
+
+.. list-table:: The decoding parameters of this database
+    :header-rows: 1
+
+    * - Name
+      - Value
+      - Description (link)
+      - Total
+    * - decoder
+      - ``libsvtav1``, ``libx264``, ``libx265``, ``libvvenc``
+      - :ref:`enc_encoder`
+      - :math:`4`
 
 Download
 --------

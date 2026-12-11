@@ -5,15 +5,15 @@
 
 import datetime as dt
 import logging
-import pathlib
 import sqlite3
 import time
+lazy import pathlib
 
 import click
-import torch
 import tqdm
 from context_verbose import Printer
 from flufl.lock import Lock
+lazy import torch
 
 from mendevi.database.serialize import list_to_binary
 from mendevi.measures.g5kpower import g5kpower

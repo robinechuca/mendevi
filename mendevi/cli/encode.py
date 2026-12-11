@@ -9,7 +9,7 @@ import inspect
 import itertools
 import math
 import sqlite3
-from typing import TYPE_CHECKING
+lazy import pathlib
 
 import click
 import numpy as np
@@ -28,9 +28,6 @@ from .parse import (
     ResolutionParamType,
     parse_videos_database,
 )
-
-if TYPE_CHECKING:
-    import pathlib
 
 ENCODE_DOCSTRING = f"""Measures activity during encoding.
 

@@ -11,9 +11,9 @@ import re
 import typing
 
 import click
-import context_verbose
 import Levenshtein
-from context_verbose import Printer
+lazy import context_verbose
+lazy from context_verbose import Printer
 
 from mendevi.cst.labels import LABELS
 from mendevi.database.create import create_database, is_sqlite

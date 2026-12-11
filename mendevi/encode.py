@@ -13,11 +13,11 @@ import shutil
 import sqlite3
 import uuid
 
-import cutcutcodec
 import numpy as np
 import orjson
 from context_verbose import Printer
 from flufl.lock import Lock
+lazy import cutcutcodec
 
 from mendevi.cmd import CmdFFMPEG, apply_callback
 from mendevi.convert import filter_best_order

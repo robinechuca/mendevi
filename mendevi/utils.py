@@ -18,11 +18,10 @@ import re
 import shutil
 import tempfile
 import typing
-from fractions import Fraction
+lazy from fractions import Fraction
 
-import cutcutcodec
 import tqdm
-from cutcutcodec.core.io import VIDEO_SUFFIXES
+lazy import cutcutcodec
 
 from mendevi.cst.profiles import PROFILES
 
@@ -293,7 +292,7 @@ def unfold_video_files(
             for root, _, files in path.walk():
                 for file_name in files:
                     file = root / file_name
-                    if file.suffix.lower() in VIDEO_SUFFIXES:
+                    if file.suffix.lower() in cutcutcodec.core.io.VIDEO_SUFFIXES:
                         yield file
         elif "*" in path.name and path.parent.is_dir():
             yield from unfold_video_files(path.parent.glob(path.name))

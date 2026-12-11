@@ -11,12 +11,12 @@ import typing
 
 from context_verbose import Printer
 
-from mendevi.cmd import CmdFFMPEG
 from mendevi.cst.encoders import ENCODERS
 from mendevi.cst.profiles import PROFILES
 from mendevi.cst.threads import THREADS
 from mendevi.encode import get_transcode_cmd
 from mendevi.utils import get_pix_fmt
+lazy from mendevi.cmd import CmdFFMPEG
 
 from .base import Model
 

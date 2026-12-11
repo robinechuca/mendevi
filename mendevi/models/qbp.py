@@ -3,7 +3,7 @@
 
 """Predict the encoding energy based on the quality given to the encoder."""
 
-import torch
+lazy import torch
 
 from .base import Model
 

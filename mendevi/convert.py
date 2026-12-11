@@ -4,8 +4,8 @@
 """Get ffmpeg filter chain command."""
 
 import fractions
-import pathlib
 import re
+lazy import pathlib
 
 from mendevi.utils import get_pix_fmt, get_rate_video, get_resolution
 

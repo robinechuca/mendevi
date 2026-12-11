@@ -514,7 +514,7 @@ def print_main(**kwargs: dict) -> list[str]:
         ])
     code.extend([
         "",
-        "    axes = [a for f in subfigs.flat for a in np.ravel(f.axes)]",
+        "    axes = [*np.ravel(f.axes) for f in subfigs.flat]",
         "",
         "    # adjusts the figsize according to the number of graphs",
         "    nrows = np.vectorize(",
@@ -635,7 +635,7 @@ def print_read_sql(**kwargs: dict) -> list[str]:
 
     # get sql query
     atom_names, line_extractor = merge_extractors(set(alias), alias=alias, select=kwargs["filter"])
-    select = {s for lbl in atom_names for s in get_extractor(lbl).func.select}
+    select = {*get_extractor(lbl).func.select for lbl in atom_names}
     if len(queries := SqlLinker(*select).sql) == 0:
         logging.getLogger(__name__).warning(
             "fail to create the SQL query, please provide it yourself",

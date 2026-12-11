@@ -8,20 +8,64 @@ import inspect
 import itertools
 import math
 import sqlite3
-from typing import TYPE_CHECKING
+lazy import pathlib
 
 import click
 from context_verbose import Printer
 
 from mendevi.database.complete import add_environment
 from mendevi.database.meta import merge_extractors
-from mendevi.decode import decode_and_store
+from mendevi.decode import DECODERS_CAT, decode_and_store
 from mendevi.utils import compute_video_hash, get_resolution
 
 from .parse import CallBackType, CopyRamType, ResolutionParamType, parse_videos_database
 
-if TYPE_CHECKING:
-    import pathlib
+FAMILIES = sorted({f for fcs in DECODERS_CAT.values() for f, _ in fcs})
+DECODE_DOCSTRING = f"""Measures activity during decoding.
+
+\b
+Parameters
+----------
+videos : tuple[pathlike], optional
+    All videos to be decoded. It can be a glob expression, a directory or a file path.
+database : pathlike, optional
+    The path to the database where all measurements are stored.
+    If a folder is provided, the database is created inside this folder.
+\\*\\*kwargs: dict
+    Please refer to the detailed arguments below.
+repeat : int, default=5
+    The number of times the experiment is repeated on this environment.
+    This allows us to estimate the variance of measurements.
+resolution : tuple[int, int], optional
+    If provided, the decoded video will be reshaped on fly.
+    If this argument is not provided, the resolution remains unchanged.
+filter : str, optional
+    The additional ffmpeg video filter (after the -vf command)
+    to be applied immediately after decoding and before other conversions.
+family : tuple[str], default=("cpu",)
+    The nature of the decoder, by default, "cpu" is always working on all devices.
+    Here is the list of set-top boxes supported within each product family:
+        {
+            "\n        ".join(
+                f"*{fam}: {
+                    ', '.join(
+                        f'{c}({codec})'
+                        for codec, fcs in DECODERS_CAT.items()
+                        for f, c in fcs if f == fam
+                    )
+                }"
+                for fam in FAMILIES
+            )
+        }
+callback : str, optional
+    The name of the custom function to change the cmd, the signature must match:
+    def any(cmd: CmdFFMPEG, \\*\\*kwargs) -> list[str] | str | CmdFFMPEG:
+        ...
+ram : float
+    The threshold for deciding where to copy videos. Copy in /dev/shm if
+    ``available_ram_memory > ram * video_size``, otherwise, copy to the /tmp folder.
+
+"""
 
 
 def _parse_args(prt: Printer, kwargs: dict) -> None:
@@ -76,7 +120,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     prt.print(f"copy ram  : { {0.0: 'yes', math.inf: 'no'}.get(kwargs['ram'], kwargs['ram']) }")
 
 
-@click.command()
+@click.command(help=DECODE_DOCSTRING)
 @click.argument("videos", nargs=-1, type=click.Path())
 @click.option("-d", "--database", type=click.Path(), help="The database path.")
 @click.option(
@@ -99,7 +143,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
 )
 @click.option(
     "--family",
-    type=click.Choice(["cpu", "vaapi", "cuvid"]),
+    type=click.Choice(FAMILIES),
     default=["cpu"],
     multiple=True,
     help="The family of decoders.",
@@ -116,39 +160,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     help="'yes', 'no' or threshold: To manage video copy in ramdisk or local disk.",
 )
 def main(videos: tuple[str], database: str | None = None, **kwargs: dict) -> None:
-    """Measures activity during decoding.
-
-    \b
-    Parameters
-    ----------
-    videos : tuple[pathlike], optional
-        All videos to be decoded. It can be a glob expression, a directory or a file path.
-    database : pathlike, optional
-        The path to the database where all measurements are stored.
-        If a folder is provided, the database is created inside this folder.
-    \\*\\*kwargs: dict
-        Please refer to the detailed arguments below.
-    repeat : int, default=5
-        The number of times the experiment is repeated on this environment.
-        This allows us to estimate the variance of measurements.
-    resolution : tuple[int, int], optional
-        If provided, the decoded video will be reshaped on fly.
-        If this argument is not provided, the resolution remains unchanged.
-    filter : str, optional
-        The additional ffmpeg video filter (after the -vf command)
-        to be applied immediately after decoding and before other conversions.
-    family : tuple[str], default=("cpu",)
-        The nature of the decoder.
-        "cpu" is always working, and "cuvid" requires compatible nvidia gpu.
-    callback : str, optional
-        The name of the custom function to change the cmd, the signature must match:
-        def any(cmd: CmdFFMPEG, \\*\\*kwargs) -> list[str] | str | CmdFFMPEG:
-            ...
-    ram : float
-        The threshold for deciding where to copy videos. Copy in /dev/shm if
-        ``available_ram_memory > ram * video_size``, otherwise, copy to the /tmp folder.
-
-    """
+    """See docstring at ENCODE_DOCSTRING."""
     with Printer("Parse configuration...") as prt:
         videos, database = parse_videos_database(prt, videos, database)
         _parse_args(prt, kwargs)

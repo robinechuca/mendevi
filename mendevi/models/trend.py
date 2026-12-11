@@ -6,10 +6,10 @@
 import hashlib
 import typing
 
-import torch
 import tqdm
 from context_verbose import Printer
 from matplotlib import axes, figure
+lazy import torch
 
 from mendevi.cst.labels import LABELS
 from mendevi.cst.plot import COLORS, MARKERS, MARKERSIZE

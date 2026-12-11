@@ -3,7 +3,7 @@
 
 """Predicting absolute values using interpolation."""
 
-import torch
+lazy import torch
 
 from .base import Model
 

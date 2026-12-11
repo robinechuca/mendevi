@@ -4,15 +4,15 @@
 """Allow to handle ffmpeg command line."""
 
 import contextlib
-import io
 import pathlib
 import re
 import shlex
 import subprocess
 import typing
+lazy import io
 
-import cutcutcodec
 import tqdm
+lazy import cutcutcodec
 
 from mendevi.measures import Activity
 

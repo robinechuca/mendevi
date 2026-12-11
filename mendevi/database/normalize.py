@@ -6,10 +6,10 @@
 import pathlib
 import sqlite3
 
-import cutcutcodec
 import numpy as np
 import tqdm
 from context_verbose import Printer
+lazy import cutcutcodec
 
 from .create import is_sqlite
 from .serialize import binary_to_list, binary_to_tensor

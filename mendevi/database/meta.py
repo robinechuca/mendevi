@@ -567,7 +567,7 @@ def _print_branch(leaf: str, skip: set[str], graph: nx.DiGraph) -> list[str]:
                     f"    {lbl} = {func}  # {legend}"
                 ),
             )
-        predecessors = {pp for p in predecessors for pp in graph.predecessors(p)} - skip
+        predecessors = {*graph.predecessors(p) for p in predecessors} - skip
     return branch_code
 
 

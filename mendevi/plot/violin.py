@@ -6,8 +6,8 @@
 import math
 import typing
 
-import torch
 from matplotlib import figure, ticker
+lazy import torch
 
 from mendevi.cst.plot import COLORS
 from mendevi.models.base import Model
@@ -51,7 +51,7 @@ def fill_violin(
     assert isinstance(fig, figure.Figure | figure.SubFigure), fig.__class__.__name__
 
     # find context
-    output_labels = sorted({lbl for model in models for lbl in model.output_labels})
+    output_labels = sorted({*model.output_labels for model in models})
     axes = fig.subplots(
         len(models),  # nrows
         len(output_labels),  # ncols

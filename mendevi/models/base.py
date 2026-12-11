@@ -15,10 +15,10 @@ import sqlite3
 import tempfile
 import typing
 
-import cutcutcodec
 import numpy as np
 import torch
 from context_verbose import Printer
+lazy import cutcutcodec
 
 from mendevi.cst.decoders import DECODERS
 from mendevi.cst.encoders import ENCODERS
@@ -639,7 +639,7 @@ class Model(metaclass=MetaModel):
             )
             if query is None:
                 # search all SQL queries
-                select = {s for lbl in atom_names for s in get_extractor(lbl).func.select}
+                select = {*get_extractor(lbl).func.select for lbl in atom_names}
                 if len(queries := SqlLinker(*select).sql) == 0:
                     msg = "fail to create the SQL query, please provide it yourself"
                     raise RuntimeError(msg)
