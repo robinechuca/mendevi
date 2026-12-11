@@ -69,9 +69,21 @@ Allows you to see the impact of the color space on compression and energy.
       - Description (link)
       - Total
     * - decoder
-      - ``libsvtav1``, ``libx264``, ``libx265``, ``libvvenc``
+      - ``libdav1d``, ``h264``, ``hevc``, ``libvvdec``
       - :ref:`enc_encoder`
       - :math:`4`
+    * - repeat
+      - :math:`5` times
+      - total repetitions
+      - :math:`5`
+    * - video
+      - ``sample*``
+      - encoded samples
+      - :math:`x`
+    * - **total**
+      - :math:`\prod`
+      - total number of points
+      - :math:`x`
 
 Download
 --------
@@ -248,6 +260,7 @@ Reproduce
     done
     mendevi encode -c libsvtav1 -c libx264 -c libx265 -c libvvenc -e fast -e medium reference!(*smpte2084*sd*)
     mendevi encode -c libsvtav1 -c libx264 -c libx265 -e fast -e medium reference*
+    mendevi decode sample*
     mendevi probe --ref reference_park_joy_sd.mp4 reference*_sd.mp4
     mendevi probe --ref reference_park_joy_fhd.mp4 reference*_fhd.mp4
     mendevi probe sample*

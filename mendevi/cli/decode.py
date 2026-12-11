@@ -20,6 +20,7 @@ from mendevi.utils import compute_video_hash, get_resolution
 
 from .parse import CallBackType, CopyRamType, ResolutionParamType, parse_videos_database
 
+REPEAT = 5  # number of repetition by default
 FAMILIES = sorted({f for fcs in DECODERS_CAT.values() for f, _ in fcs})
 DECODE_DOCSTRING = f"""Measures activity during decoding.
 
@@ -33,7 +34,7 @@ database : pathlike, optional
     If a folder is provided, the database is created inside this folder.
 \\*\\*kwargs: dict
     Please refer to the detailed arguments below.
-repeat : int, default=5
+repeat : int, default={REPEAT}
     The number of times the experiment is repeated on this environment.
     This allows us to estimate the variance of measurements.
 resolution : tuple[int, int], optional
@@ -126,7 +127,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
 @click.option(
     "-r", "--repeat",
     type=int,
-    default=5,
+    default=REPEAT,
     help="The number of times the decoding is repeated on this machine.",
 )
 @click.option(

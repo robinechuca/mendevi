@@ -386,4 +386,4 @@ post process
 
     # clean files and copy
     rm -rf $HOME/{.cargo,.cmake,.rustup,ffmpeg_build,ffmpeg_sources}
-    sudo cp avm* ff* rav1e vmaf /usr/bin/.
+    sudo cp avm* ff* vv* rav1e SvtAv1EncApp x264 x265 vmaf /usr/bin/.
