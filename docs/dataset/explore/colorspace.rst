@@ -5,7 +5,7 @@ Colorspace Dataset
 
 Allows you to see the impact of the color space on compression and energy.
 
-.. list-table:: The encoding parameters of this database
+.. list-table:: The encoding parameters of this dataset
     :header-rows: 1
 
     * - Name
@@ -24,17 +24,13 @@ Allows you to see the impact of the color space on compression and energy.
       - ``paradoxe-16``
       - :ref:`env_hostname`
       - :math:`1`
-    * - metric
-      - ``psnr``, ``ssim``
-      - :ref:`t_met_metric`
-      -
     * - primaries
       - ``bt601``, ``bt709``, ``bt2020``
       - :ref:`vid_gamut` (in profile)
       - :math:`3`
     * - profile
       - ``sd``, ``fhd``
-      - `video resolution and more <https://gitlab.inria.fr/rrichard/mendevi/-/blob/main/mendevi/cst/profiles.py>`_
+      - :py:const:`mendevi.cst.profiles`
       - :math:`2`
     * - quality
       - :math:`\left\{\frac{k}{17} \mid k \in [1,16] \right\}`
@@ -54,14 +50,14 @@ Allows you to see the impact of the color space on compression and energy.
       - :math:`5`
     * - video
       - ``park_joy``
-      - `ctc <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_
+      - `ctc torrent <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_
       - :math:`1`
     * - **total**
       - :math:`\prod`
       - total number of points
       - :math:`15360`
 
-.. list-table:: The decoding parameters of this database
+.. list-table:: The decoding parameters of this dataset
     :header-rows: 1
 
     * - Name
@@ -72,6 +68,10 @@ Allows you to see the impact of the color space on compression and energy.
       - ``libdav1d``, ``h264``, ``hevc``, ``libvvdec``
       - :ref:`enc_encoder`
       - :math:`4`
+    * - host
+      - ``paradoxe-16``
+      - :ref:`env_hostname`
+      - :math:`1`
     * - repeat
       - :math:`5` times
       - total repetitions
@@ -84,6 +84,37 @@ Allows you to see the impact of the color space on compression and energy.
       - :math:`\prod`
       - total number of points
       - :math:`x`
+
+.. list-table:: The metrics catched in this dataset
+    :header-rows: 1
+
+    * - Name
+      - Type
+      - Description (link)
+    * - ``psnr``
+      - comparative
+      - :ref:`met_psnr`
+    * - ``ssim``
+      - comparative
+      - :ref:`met_ssim`
+    * - ``msssim``
+      - comparative
+      - :ref:`met_msssim`
+    * - ``vmaf``
+      - comparative
+      - :ref:`met_vmaf`
+    * - ``rms_sobel (SI)``
+      - complexity
+      - :ref:`met_rms_sobel`
+    * - ``rms_time_diff (TI)``
+      - complexity
+      - :ref:`met_rms_time_diff`
+    * - ``spatial_dct``
+      - complexity
+      - :ref:`met_spatial_dct`
+    * - ``tc_dct``
+      - complexity
+      - :ref:`met_tc_dct`
 
 Download
 --------
