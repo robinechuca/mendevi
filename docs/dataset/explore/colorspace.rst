@@ -50,7 +50,7 @@ Allows you to see the impact of the color space on compression and energy.
       - :math:`5`
     * - video
       - ``park_joy``
-      - `ctc torrent <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_
+      - `all ctc torrent <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_
       - :math:`1`
     * - **total**
       - :math:`\prod`
@@ -105,16 +105,16 @@ Allows you to see the impact of the color space on compression and energy.
       - :ref:`met_vmaf`
     * - ``rms_sobel (SI)``
       - complexity
-      - :ref:`met_rms_sobel`
+      - :ref:`vid_rms_sobel`
     * - ``rms_time_diff (TI)``
       - complexity
-      - :ref:`met_rms_time_diff`
-    * - ``spatial_dct``
+      - :ref:`vid_rms_time_diff`
+    * - ``spatial_dct (SC of EVCA)``
       - complexity
-      - :ref:`met_spatial_dct`
-    * - ``tc_dct``
+      - :ref:`vid_spatial_dct`
+    * - ``tc_dct (TC of EVCA)``
       - complexity
-      - :ref:`met_tc_dct`
+      - :ref:`vid_tc_dct`
 
 Download
 --------
@@ -289,9 +289,11 @@ Reproduce
             mendevi prepare park_joy.mkv -p fhd --primaries $prim --transfer $trans --range pc
         done
     done
+
     mendevi encode -c libsvtav1 -c libx264 -c libx265 -c libvvenc -e fast -e medium reference!(*smpte2084*sd*)
     mendevi encode -c libsvtav1 -c libx264 -c libx265 -e fast -e medium reference*
     mendevi decode sample*
-    mendevi probe --ref reference_park_joy_sd.mp4 reference*_sd.mp4
-    mendevi probe --ref reference_park_joy_fhd.mp4 reference*_fhd.mp4
-    mendevi probe sample*
+
+    mendevi probe --ref reference_park_joy_sd.mp4 --msssim --vmaf reference*_sd.mp4
+    mendevi probe --ref reference_park_joy_fhd.mp4 --msssim --vmaf reference*_fhd.mp4
+    mendevi probe --msssim --vmaf sample*

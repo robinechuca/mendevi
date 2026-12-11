@@ -5,7 +5,7 @@ CRF vs CBR vs QP Dataset
 
 Compare the **CRF**, **CBR** and **QP** modes.
 
-.. list-table:: The parameters of this database
+.. list-table:: The encoding parameters of this dataset
     :header-rows: 1
 
     * - Name
@@ -24,17 +24,13 @@ Compare the **CRF**, **CBR** and **QP** modes.
       - ``paradoxe-26``
       - :ref:`env_hostname`
       - :math:`1`
-    * - metrics
-      - ``psnr``, ``ssim``
-      - :ref:`t_met_metric`
-      -
     * - mode
       - ``crf``, ``cbr``, ``qp``
       - :ref:`enc_mode`
       - :math:`3`
     * - profile
       - ``sd``, ``fhd``
-      - `video resolution and more <https://gitlab.inria.fr/rrichard/mendevi/-/blob/main/mendevi/cst/profiles.py>`_
+      - :py:const:`mendevi.cst.profiles`
       - :math:`2`
     * - quality
       - :math:`\left\{\frac{k}{17} \mid k \in [1,16] \right\}`
@@ -46,12 +42,71 @@ Compare the **CRF**, **CBR** and **QP** modes.
       - :math:`5`
     * - video
       - ``baolei_balloon``, ``park_joy``
-      - `ctc <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_
+      - `all ctc torrent <https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/dataset/video/ctc.torrent?inline=false>`_
       - :math:`2`
     * - **total**
       - :math:`\prod`
       - total number of points
       - :math:`5760`
+
+.. list-table:: The decoding parameters of this dataset
+    :header-rows: 1
+
+    * - Name
+      - Value
+      - Description (link)
+      - Total
+    * - decoder
+      - ``libdav1d``, ``h264``, ``hevc``
+      - :ref:`enc_encoder`
+      - :math:`3`
+    * - host
+      - ``paradoxe-26``
+      - :ref:`env_hostname`
+      - :math:`1`
+    * - repeat
+      - :math:`5` times
+      - total repetitions
+      - :math:`5`
+    * - video
+      - ``sample*``
+      - encoded samples
+      - :math:`2048`
+    * - **total**
+      - :math:`\prod`
+      - total number of points
+      - :math:`30720`
+
+.. list-table:: The metrics catched in this dataset
+    :header-rows: 1
+
+    * - Name
+      - Type
+      - Description (link)
+    * - ``psnr``
+      - comparative
+      - :ref:`met_psnr`
+    * - ``ssim``
+      - comparative
+      - :ref:`met_ssim`
+    * - ``msssim``
+      - comparative
+      - :ref:`met_msssim`
+    * - ``vmaf``
+      - comparative
+      - :ref:`met_vmaf`
+    * - ``rms_sobel (SI)``
+      - complexity
+      - :ref:`vid_rms_sobel`
+    * - ``rms_time_diff (TI)``
+      - complexity
+      - :ref:`vid_rms_time_diff`
+    * - ``spatial_dct (SC of EVCA)``
+      - complexity
+      - :ref:`vid_spatial_dct`
+    * - ``tc_dct (TC of EVCA)``
+      - complexity
+      - :ref:`vid_tc_dct`
 
 Download
 --------
@@ -142,4 +197,4 @@ In order to optimise PSNR and predict with low delay, you have to create the fil
     mendevi encode -m crf -m cbr -m qp -r 5 -c libsvtav1 -c libx264 -c libx265 -e fast -e medium --callback callback.py reference*
     mendevi decode sample*
 
-    mendevi probe reference* sample*
+    mendevi probe --msssim --vmaf reference* sample*
