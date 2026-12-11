@@ -101,10 +101,10 @@ Compare the **CRF**, **CBR** and **QP** modes.
     * - ``rms_time_diff (TI)``
       - complexity
       - :ref:`vid_rms_time_diff`
-    * - ``spatial_dct (SC of EVCA)``
+    * - ``spatial_dct (SC)``
       - complexity
       - :ref:`vid_spatial_dct`
-    * - ``tc_dct (TC of EVCA)``
+    * - ``tc_dct (TC)``
       - complexity
       - :ref:`vid_tc_dct`
 

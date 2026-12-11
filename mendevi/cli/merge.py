@@ -240,3 +240,4 @@ def main(databases: tuple[str], **kwargs: dict) -> None:
                         ),
                         tuple(row.values()),  # order keep since 3.7
                     )
+        conn_dst.executescript("VACUUM;")  # final big clean

@@ -157,6 +157,23 @@ MVCD keep the frame in there native yuv format, while mendevi converte them into
 Reproduce
 ---------
 
+cast original data
+^^^^^^^^^^^^^^^^^^
+
+This section enables the original mvcd data to be encapsulated in the mendevi format.
+First, clone the repos ``git clone https://github.com/cd-athena/MVCD.git && cd MVCD``, then run the Python code below:
+
+.. dropdown:: Display Python code
+
+    :download:`Download cast_mvcd.py <cast_mvcd.py>`
+
+    .. literalinclude:: cast_mvcd.py
+        :language: python
+        :linenos:
+
+run the benchmark
+^^^^^^^^^^^^^^^^^
+
 .. _Adapted MVCD:
 .. _Original MVCD:
 
