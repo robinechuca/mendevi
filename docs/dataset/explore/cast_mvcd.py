@@ -218,11 +218,6 @@ def fill_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
 if __name__ == "__main__":
     sql_dataset = create_database(DATABASE)
     with sqlite3.connect(DATABASE) as conn:
-        # conn.executescript(
-        #     "PRAGMA synchronous=OFF;"  # avoid os flush
-        #     "PRAGMA temp_store=MEMORY;"  # keep some file in ram rather hard disk
-        #     "PRAGMA cache_size=-1000000;",  # keep more thinks in ram, approx 1 Go
-        # )
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         print("t_env_environment")

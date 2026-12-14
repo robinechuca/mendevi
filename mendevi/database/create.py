@@ -173,7 +173,7 @@ def create_database(filename: str | bytes | pathlib.Path) -> None:
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_enc_act ON t_enc_encode(enc_act_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_dec_act ON t_dec_decode(dec_act_id)")
         cursor.execute(
-            "CREATE INDEX IF NOT EXISTS idx_env_act ON t_env_environment(env_idle_act_id)"
+            "CREATE INDEX IF NOT EXISTS idx_env_act ON t_env_environment(env_idle_act_id)",
         )
 
         # protections (unicity of act_id)
