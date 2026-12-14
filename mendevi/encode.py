@@ -199,13 +199,12 @@ def encode_and_store(
             "act_wattmeter_dt": list_to_binary(activity.get("wattmeter_dt", None)),
             "act_wattmeter_power": list_to_binary(activity.get("wattmeter_power", None)),
         }
-        keys = list(activity)
         (act_id,) = cursor.execute(
             (
-                f"INSERT INTO t_act_activity ({', '.join(keys)}) "
-                f"VALUES ({', '.join('?'*len(keys))}) RETURNING act_id"
+                f"INSERT INTO t_act_activity ({', '.join(activity)}) "
+                f"VALUES ({', '.join('?'*len(activity))}) RETURNING act_id"
             ),
-            [activity[k] for k in keys],
+            list(activity.values()),  # dict order is preserved
         ).fetchone()
 
         # fill encode table
@@ -226,10 +225,9 @@ def encode_and_store(
             "enc_threads": kwargs["threads"],
             "enc_width": kwargs["resolution"][1],
         }
-        keys = list(values)
         cursor.execute(
-            f"INSERT INTO t_enc_encode ({', '.join(keys)}) VALUES ({', '.join('?'*len(keys))})",
-            [values[k] for k in keys],
+            f"INSERT INTO t_enc_encode ({', '.join(values)}) VALUES ({', '.join('?'*len(values))})",
+            list(values.values()),  # dict order is preserved
         )
 
 

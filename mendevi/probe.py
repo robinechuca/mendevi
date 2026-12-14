@@ -45,6 +45,7 @@ def _fill_vid_table(
         "SELECT * FROM t_vid_video WHERE vid_id=?", (vid_id,),
     ).fetchone()
     prop = {} if prop is None else dict(prop)
+    print(prop)
 
     # missing fields
     fields = {

@@ -164,13 +164,12 @@ def decode_and_store(
             "act_wattmeter_dt": list_to_binary(activity.get("wattmeter_dt", None)),
             "act_wattmeter_power": list_to_binary(activity.get("wattmeter_power", None)),
         }
-        keys = list(activity)
         (act_id,) = cursor.execute(
             (
-                f"INSERT INTO t_act_activity ({', '.join(keys)}) "
-                f"VALUES ({', '.join('?'*len(keys))}) RETURNING act_id"
+                f"INSERT INTO t_act_activity ({', '.join(activity)}) "
+                f"VALUES ({', '.join('?'*len(activity))}) RETURNING act_id"
             ),
-            [activity[k] for k in keys],
+            list(activity.values()),  # dict order is preserved
         ).fetchone()
 
         # fill decode table
@@ -185,10 +184,9 @@ def decode_and_store(
             "dec_vid_id": kwargs["dec_vid_id"],
             "dec_width": kwargs.get("resolution", (None, None))[1],
         }
-        keys = list(values)
         cursor.execute(
-            f"INSERT INTO t_dec_decode ({', '.join(keys)}) VALUES ({', '.join('?'*len(keys))})",
-            [values[k] for k in keys],
+            f"INSERT INTO t_dec_decode ({', '.join(values)}) VALUES ({', '.join('?'*len(values))})",
+            list(values.values()),  # dict order is preserved
         )
 
 
