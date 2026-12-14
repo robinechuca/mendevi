@@ -7,7 +7,7 @@ create-pages:
     - linux
     - ci.inria.fr
     - large  # or large_more_disk or large
-  image: python:3.14
+  image: python:3.15
   script:
     - apt-get update && apt-get install -y graphviz pandoc  # to compile images and nbsphinx
     - pip install uv

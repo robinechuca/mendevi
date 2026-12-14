@@ -1151,7 +1151,7 @@ Possible values are ``fast``, ``medium`` and ``slow``.
 enc_encoder
 ^^^^^^^^^^^
 
-The ffmpeg encoder name. Possible values are ``libx264``, ``libx265``, ``libvpx-vp9``, ``libsvtav1`` and ``libvvenc``.
+The ffmpeg encoder name. Possible values are ``av1_nvenc``, ``av1_vaapi``, ``h264_nvenc``, ``h264_vaapi``, ``hevc_nvenc``, ``hevc_vaapi``, ``libaom-av1``, ``libopenh264``, ``librav1e``, ``libsvtav1``, ``libvpx-vp9``, ``libvvenc``, ``libx264``, ``libx265`` and ``vp9_vaapi``.
 
 .. _enc_filter:
 

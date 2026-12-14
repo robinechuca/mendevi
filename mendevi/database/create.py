@@ -6,6 +6,9 @@
 import pathlib
 import sqlite3
 
+from mendevi.cst.encoders import ENCODERS
+
+ENCODERS = sorted(ENCODERS)
 ENV_UNIQUE = [
     "env_ffmpeg_version",
     "env_hostname",
@@ -144,7 +147,7 @@ def create_database(filename: str | bytes | pathlib.Path) -> None:
             dec_pix_fmt TINYTEXT,
             dec_width SMALLINT CHECK(dec_width > 0)
         )""")
-        cursor.execute("""CREATE TABLE IF NOT EXISTS t_enc_encode (
+        cursor.execute(f"""CREATE TABLE IF NOT EXISTS t_enc_encode (
             enc_id INTEGER PRIMARY KEY AUTOINCREMENT,
             enc_src_vid_id BINARY(128) REFERENCES t_vid_video(vid_id),
             enc_dst_vid_id BINARY(128) NOT NULL REFERENCES t_vid_video(vid_id) ON DELETE CASCADE,
@@ -154,7 +157,7 @@ def create_database(filename: str | bytes | pathlib.Path) -> None:
             /* TASK DESCRIPTION */
             enc_cmd TEXT,  -- exact ffmpeg command used
             enc_effort TINYTEXT CHECK(enc_effort IN ('fast', 'medium', 'slow')),
-            enc_encoder TINYTEXT,
+            enc_encoder TINYTEXT CHECK(enc_encoder IN ({", ".join(f"'{e}'" for e in ENCODERS)})),
             enc_filter TEXT,
             enc_fps FLOAT CHECK(enc_fps > 0.0),
             enc_height SMALLINT CHECK(enc_height > 0),
@@ -165,96 +168,32 @@ def create_database(filename: str | bytes | pathlib.Path) -> None:
             enc_threads SMALLINT CHECK(enc_threads >= 0),
             enc_width SMALLINT CHECK(enc_width > 0)
         )""")
-        cursor.execute("""
-            CREATE TRIGGER IF NOT EXISTS trigger_insert_env_act_unicity
-            BEFORE INSERT ON t_env_environment
-            BEGIN
-                SELECT
-                    CASE
-                        WHEN NEW.env_idle_act_id IN (
-                            SELECT enc_act_id FROM t_enc_encode
-                            UNION ALL SELECT dec_act_id FROM t_dec_decode
-                            UNION ALL SELECT env_idle_act_id FROM t_env_environment
-                        ) THEN
-                            RAISE (ABORT, 'act_id has to be unique')
-                    END;
-            END;
-        """)
-        cursor.execute("""
-            CREATE TRIGGER IF NOT EXISTS trigger_update_env_act_unicity
-            BEFORE UPDATE OF env_idle_act_id ON t_env_environment
-            BEGIN
-                SELECT
-                    CASE
-                        WHEN NEW.env_idle_act_id IN (
-                            SELECT enc_act_id FROM t_enc_encode
-                            UNION ALL SELECT dec_act_id FROM t_dec_decode
-                            UNION ALL SELECT env_idle_act_id FROM t_env_environment
-                        ) THEN
-                            RAISE (ABORT, 'act_id has to be unique')
-                    END;
-            END;
-        """)
-        cursor.execute("""
-            CREATE TRIGGER IF NOT EXISTS trigger_insert_enc_act_unicity
-            BEFORE INSERT ON t_enc_encode
-            BEGIN
-                SELECT
-                    CASE
-                        WHEN NEW.enc_act_id IN (
-                            SELECT enc_act_id FROM t_enc_encode
-                            UNION ALL SELECT dec_act_id FROM t_dec_decode
-                            UNION ALL SELECT env_idle_act_id FROM t_env_environment
-                        ) THEN
-                            RAISE (ABORT, 'act_id has to be unique')
-                    END;
-            END;
-        """)
-        cursor.execute("""
-            CREATE TRIGGER IF NOT EXISTS trigger_insert_enc_act_unicity
-            BEFORE UPDATE OF enc_act_id ON t_enc_encode
-            BEGIN
-                SELECT
-                    CASE
-                        WHEN NEW.enc_act_id IN (
-                            SELECT enc_act_id FROM t_enc_encode
-                            UNION ALL SELECT dec_act_id FROM t_dec_decode
-                            UNION ALL SELECT env_idle_act_id FROM t_env_environment
-                        ) THEN
-                            RAISE (ABORT, 'act_id has to be unique')
-                    END;
-            END;
-        """)
-        cursor.execute("""
-            CREATE TRIGGER IF NOT EXISTS trigger_insert_dec_act_unicity
-            BEFORE INSERT ON t_dec_decode
-            BEGIN
-                SELECT
-                    CASE
-                        WHEN NEW.dec_act_id IN (
-                            SELECT enc_act_id FROM t_enc_encode
-                            UNION ALL SELECT dec_act_id FROM t_dec_decode
-                            UNION ALL SELECT env_idle_act_id FROM t_env_environment
-                        ) THEN
-                            RAISE (ABORT, 'act_id has to be unique')
-                    END;
-            END;
-        """)
-        cursor.execute("""
-            CREATE TRIGGER IF NOT EXISTS trigger_insert_dec_act_unicity
-            BEFORE UPDATE OF dec_act_id ON t_dec_decode
-            BEGIN
-                SELECT
-                    CASE
-                        WHEN NEW.dec_act_id IN (
-                            SELECT enc_act_id FROM t_enc_encode
-                            UNION ALL SELECT dec_act_id FROM t_dec_decode
-                            UNION ALL SELECT env_idle_act_id FROM t_env_environment
-                        ) THEN
-                            RAISE (ABORT, 'act_id has to be unique')
-                    END;
-            END;
-        """)
+
+        # optimisations (create indexes)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_enc_act ON t_enc_encode(enc_act_id)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_dec_act ON t_dec_decode(dec_act_id)")
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_env_act ON t_env_environment(env_idle_act_id)"
+        )
+
+        # protections (unicity of act_id)
+        for table, col in (
+            ("t_env_environment", "env_idle_act_id"),
+            ("t_enc_encode", "enc_act_id"),
+            ("t_dec_decode", "dec_act_id"),
+        ):
+            prefix = col.split("_")[0]  # env, enc or dec
+            for kind, event in (("insert", "INSERT"), ("update", f"UPDATE OF {col}")):
+                cursor.execute(f"""CREATE TRIGGER IF NOT EXISTS trigger_{kind}_{prefix}_act_unicity
+                    BEFORE {event} ON {table}
+                    BEGIN SELECT CASE
+                    WHEN EXISTS (SELECT 1 FROM t_enc_encode WHERE enc_act_id = NEW.{col})
+                      OR EXISTS (SELECT 1 FROM t_dec_decode WHERE dec_act_id = NEW.{col})
+                      OR EXISTS (SELECT 1 FROM t_env_environment WHERE env_idle_act_id = NEW.{col})
+                    THEN
+                        RAISE (ABORT, 'act_id has to be unique')
+                    END; END;
+                """)
 
     filename.chmod(0o777)
 

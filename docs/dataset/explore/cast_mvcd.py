@@ -3,9 +3,13 @@
 """Inject the original MVCD athena into a sqlite3 mendevi dataset."""
 
 import csv
+import hashlib
 import json
 import pathlib
 import sqlite3
+import time
+
+import tqdm
 
 from mendevi.database.create import create_database
 from mendevi.database.serialize import binary_to_list, list_to_binary
@@ -127,7 +131,8 @@ def fill_t_vid_video(cursor: sqlite3.Cursor) -> dict:
         ref_conn.row_factory = sqlite3.Row
         cursor_ref = ref_conn.cursor()
         for mvcd_row in csv.DictReader(csvfile):
-            print(mvcd_row['video'])
+            if mvcd_row["video"] == "0310":  # to solve a bug in inter4k dataset
+                continue
             mendevi_row = dict(cursor_ref.execute(
                 "SELECT * FROM t_vid_video WHERE vid_name=?",
                 (f"{int(mvcd_row['video'])}.mp4",),
@@ -147,18 +152,59 @@ def fill_t_vid_video(cursor: sqlite3.Cursor) -> dict:
                 list(mendevi_row.values()),
             )
             idx_to_vid_id[int(mvcd_row['video'])] = mendevi_row["vid_id"]
+    idx_to_vid_id[310] = idx_to_vid_id[849]  # fix inter4k mistake
+    return idx_to_vid_id
 
 
-def fill_t_enc_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
+def fill_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
     """Fill the encoding table."""
     with (pathlib.Path("Encoding") / "encoding.csv").open("r") as csvfile:
         reader = csv.DictReader(csvfile)
-        for row in csv.DictReader(csvfile):
-            mendevi_row = {
+        for row in tqdm.tqdm(csv.DictReader(csvfile)):
+            # activity
+            duration = float(row["runtime"])
+            power = float(row["total_energy"]) / duration
+            activity = {
+                "act_start": time.time(),  # not in mvcd
+                "act_duration": duration,  # not usertime
+                "act_rapl_dt": list_to_binary([duration]),
+                "act_rapl_power": list_to_binary([power]),
+            }
+            (act_id,) = cursor.execute(
+                (
+                    f"INSERT INTO t_act_activity ({', '.join(activity)}) "
+                    f"VALUES ({', '.join('?'*len(activity))}) RETURNING act_id"
+                ),
+                list(activity.values()),
+            ).fetchone()
+            # encode
+            height = int(row['resolution'][:-1])
+            width = {540: 960, 720: 1280, 1080: 1920, 2160: 3840}[height]
+            enc_filter = f"\"select='not(mod(n,{60//int(row['framerate'])})),scale={width}x{height}'\""
+            enc_cmd = (  # according to https://github.com/cd-athena/MVCD/blob/main/run_encoding.py
+                "ffmpeg -i src.mp4 "
+                f"-frames {32 if row['framerate'] == '30' else 64} -g 32 "
+                f"-vf {enc_filter} "
+                f"-preset {row['preset']} -c:v {row['codec']} -qp {row['qp']} "
+                "/tmp/dst.mp4"
+            )
+            mendevi_row = {  # no enc_log, enc_threads
                 "enc_src_vid_id": idx_to_vid_id[int(row["video"])],
-                "enc_dst_vid_id": None,
+                "enc_dst_vid_id": hashlib.md5(enc_cmd.encode()).hexdigest(),
                 "enc_env_id": 1,  # lenovo
-                "enc_act_id": ...,
+                "enc_act_id": act_id,
+                "enc_cmd": enc_cmd,
+                "enc_effort": "fast",  # preset = vvenc:faster, libsvtav1:13 libx264:ultrafast, libx265:ultrafast
+                "enc_encoder": {"vvenc": "libvvenc"}.get(row["codec"], row["codec"]),
+                "enc_filter": enc_filter,
+                "enc_fps": int(row["framerate"]),
+                "enc_height": height,
+                "enc_mode": "qp",
+                "enc_pix_fmt": "yuv420p",  # same as source
+                "enc_quality": float(row["qp"]) / {  # matching in file encoder.py
+                    "libsvtav1": 63.0, "libvpx-vp9": 63.0, "vvenc": 63.0, "libx264": 51.0, "libx265": 51.0,
+                }[row["codec"]],
+                "enc_width": width,
             }
             cursor.execute(
                 (
@@ -169,15 +215,19 @@ def fill_t_enc_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
             )
 
 
-
 if __name__ == "__main__":
     sql_dataset = create_database(DATABASE)
     with sqlite3.connect(DATABASE) as conn:
+        # conn.executescript(
+        #     "PRAGMA synchronous=OFF;"  # avoid os flush
+        #     "PRAGMA temp_store=MEMORY;"  # keep some file in ram rather hard disk
+        #     "PRAGMA cache_size=-1000000;",  # keep more thinks in ram, approx 1 Go
+        # )
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         print("t_env_environment")
         fill_t_env_environment(cursor)
         print("t_vid_video")
         idx_to_vid_id = fill_t_vid_video(cursor)
-        print("t_enc_encode")
-        fill_t_enc_encode(cursor, idx_to_vid_id)
+        print("t_encode")
+        fill_encode(cursor, idx_to_vid_id)
