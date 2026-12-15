@@ -267,7 +267,6 @@ def fill_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
             )
 
 
-
 def fill_decode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
     """Fill the decoding table."""
     for env_id, csvfile in (
@@ -295,7 +294,7 @@ def fill_decode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                     list(activity.values()),
                 ).fetchone()
 
-                # decode
+                # decode (https://github.com/cd-athena/MVCD/blob/main/run_decoding.py)
                 height = int(row["resolution"][:-1])
                 width = {540: 960, 720: 1280, 1080: 1920, 2160: 3840}[height]
                 name = (
@@ -327,6 +326,67 @@ def fill_decode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                 )
 
 
+def fill_decode_upscaling(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
+    """Fill the decoding table."""
+    for env_id, csvfile in (
+        (1, "decoding_upscaling_lenovo.csv"),
+        (1, "decoding_upscaling_lenovo_libvvenc.csv"),
+        (2, "decoding_upscaling_mini.csv"),
+        (3, "decoding_upscaling_studio.csv"),
+    ):
+        with (pathlib.Path("Decoding and upscaling") / csvfile).open("r") as csvfile:
+            # video,resolution,framerate,qp,codec,preset,emissions,cpu_energy,ram_energy,total_energy,runtime,iteration,usertime
+            for row in tqdm.tqdm(csv.DictReader(csvfile)):
+                # activity
+                duration = float(row["runtime"])
+                power = float(row["total_energy"]) / duration
+                activity = {
+                    "act_start": time.time(),  # not in mvcd
+                    "act_duration": duration,  # not usertime
+                    "act_rapl_dt": list_to_binary([duration]),
+                    "act_rapl_power": list_to_binary([power]),
+                }
+                (act_id,) = cursor.execute(
+                    (
+                        f"INSERT INTO t_act_activity ({', '.join(activity)}) "
+                        f"VALUES ({', '.join('?'*len(activity))}) RETURNING act_id"
+                    ),
+                    list(activity.values()),
+                ).fetchone()
+
+                # decode (https://github.com/cd-athena/MVCD/blob/main/run_decoding.py)
+                height = int(row["resolution"][:-1])
+                width = {540: 960, 720: 1280, 1080: 1920, 2160: 3840}[height]
+                name = (
+                    f"{row['video']}_{height}p_{row['framerate']}_{row['qp']}_{row['codec']}_{row['preset']}"
+                    f".{'h266' if row['codec'] == 'vvenc' else 'mp4'}"
+                )
+                mendevi_row = {
+                    "dec_vid_id": hashlib.md5(name.encode()).hexdigest(),
+                    "dec_env_id": env_id,
+                    "dec_act_id": act_id,
+                    "dec_cmd": "ffmpeg -i vid.mp4 -vf scale=3840x2160 -y temp.yuv",
+                    "dec_decoder": {
+                        "libsvtav1": "libdav1d",
+                        "libvpx-vp9": "libvpx-vp9",
+                        "vvenc": "vvc",
+                        "libx264": "h264",
+                        "libx265": "hevc",
+                    }[row["codec"]],
+                    "dec_filter": "scale=3840x2160",
+                    "dec_height": 2160,
+                    "dec_pix_fmt": "yuv420p",  # same as source
+                    "dec_width": 3840,
+                }
+                cursor.execute(
+                    (
+                        f"INSERT INTO t_dec_decode ({', '.join(mendevi_row)}) "
+                        f"VALUES ({', '.join('?'*len(mendevi_row))})"
+                    ),
+                    list(mendevi_row.values()),
+                )
+
+
 if __name__ == "__main__":
     sql_dataset = create_database(DATABASE)
     with sqlite3.connect(DATABASE) as conn:
@@ -340,4 +400,5 @@ if __name__ == "__main__":
         fill_encode(cursor, idx_to_vid_id)
         print("decode")
         fill_decode(cursor, idx_to_vid_id)
-
+        print("decode upscale")
+        fill_decode_upscaling(cursor, idx_to_vid_id)
