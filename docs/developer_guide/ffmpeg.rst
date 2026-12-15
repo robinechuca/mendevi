@@ -149,7 +149,7 @@ It is not yet linked to ffmpeg. (experimental)
     cd avm/build
     PATH="$HOME/bin:$PATH" cmake .. -G "Unix Makefiles" \
         -DCMAKE_INSTALL_PREFIX="$HOME/ffmpeg_build" -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS" \
-        -DBUILD_SHARED_LIBS=1 -DCONFIG_AV2_ENCODER=1 -DCONFIG_AV2_DECODER=1 -DENABLE_DOCS=0
+        -DBUILD_SHARED_LIBS=0 -DCONFIG_AV2_ENCODER=1 -DCONFIG_AV2_DECODER=1 -DENABLE_DOCS=0
     PATH="$HOME/bin:$PATH" make
     make install
     cp avmenc avmdec "$HOME/bin/"

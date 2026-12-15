@@ -513,6 +513,7 @@ To install the latest development version from `GitLab <https://gitlab.inria.fr/
 
     git clone https://gitlab.inria.fr/rrichard/mendevi.git ~/mendevi_git
     cd ~/mendevi_git
+    chmod +x mendevi/__main__.py
     pyenv activate mendevi  # to be sure to be in a virtual env
     uv pip install -e .[doc,test]
     mendevi test  # to test if the installation is ok
@@ -540,19 +541,14 @@ To enable autocompletion in the command line interface, you can follow `this gui
 Build Documentation
 -------------------
 
-You can compile the documentation yourself after :ref:`full_installation` by simply typing ``mendevi doc`` or:
-
-.. code:: shell
-
-    cd docs/ && make clean && make html && cd -
-    firefox docs/build/html/index.html
+You can compile the documentation yourself after :ref:`full_installation` by simply typing ``mendevi doc``.
 
 .. _testing:
 
 Testing
 -------
 
-To run the unitary tests (more than 70), just type ``mendevi test``.
+To run the unitary tests (more than 80), just type ``mendevi test``.
 
 .. image:: /_static/media/test.avif
     :alt: test bench

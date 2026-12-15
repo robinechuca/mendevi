@@ -130,7 +130,7 @@ def fill_t_vid_video(cursor: sqlite3.Cursor) -> dict:
     ):
         ref_conn.row_factory = sqlite3.Row
         cursor_ref = ref_conn.cursor()
-        for mvcd_row in csv.DictReader(csvfile):
+        for mvcd_row in tqdm.tqdm(csv.DictReader(csvfile)):
             if mvcd_row["video"] == "0310":  # to solve a bug in inter4k dataset
                 continue
             mendevi_row = dict(cursor_ref.execute(
@@ -159,7 +159,7 @@ def fill_t_vid_video(cursor: sqlite3.Cursor) -> dict:
 def fill_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
     """Fill the encoding table."""
     with (pathlib.Path("Encoding") / "encoding.csv").open("r") as csvfile:
-        reader = csv.DictReader(csvfile)
+        # video resolution codec framerate qp preset emissions cpu_energy ram_energy total_energy runtime usertime bitrate psnr ssim ms_ssim vmaf
         for row in tqdm.tqdm(csv.DictReader(csvfile)):
             # activity
             duration = float(row["runtime"])
@@ -177,20 +177,27 @@ def fill_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                 ),
                 list(activity.values()),
             ).fetchone()
+
             # encode
-            height = int(row['resolution'][:-1])
+            height = int(row["resolution"][:-1])
             width = {540: 960, 720: 1280, 1080: 1920, 2160: 3840}[height]
             enc_filter = f"\"select='not(mod(n,{60//int(row['framerate'])})),scale={width}x{height}'\""
+            frames = 32 if row["framerate"] == "30" else 64
             enc_cmd = (  # according to https://github.com/cd-athena/MVCD/blob/main/run_encoding.py
                 "ffmpeg -i src.mp4 "
-                f"-frames {32 if row['framerate'] == '30' else 64} -g 32 "
+                f"-frames {frames} -g 32 "
                 f"-vf {enc_filter} "
                 f"-preset {row['preset']} -c:v {row['codec']} -qp {row['qp']} "
                 "/tmp/dst.mp4"
             )
+            name = (
+                f"{row['video']}_{height}p_{row['framerate']}_{row['qp']}_{row['codec']}_{row['preset']}"
+                f".{'h266' if row['codec'] == 'vvenc' else 'mp4'}"
+            )
+            dst_vid_id = hashlib.md5(name.encode()).hexdigest()
             mendevi_row = {  # no enc_log, enc_threads
                 "enc_src_vid_id": idx_to_vid_id[int(row["video"])],
-                "enc_dst_vid_id": hashlib.md5(enc_cmd.encode()).hexdigest(),
+                "enc_dst_vid_id": dst_vid_id,
                 "enc_env_id": 1,  # lenovo
                 "enc_act_id": act_id,
                 "enc_cmd": enc_cmd,
@@ -214,6 +221,111 @@ def fill_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                 list(mendevi_row.values()),
             )
 
+            # video
+            duration = float(frames) / float(row["framerate"])
+            mendevi_row = {
+                "vid_id": dst_vid_id,
+                "vid_name": name,
+                "vid_codec": {
+                    "libsvtav1": "av1",
+                    "libvpx-vp9": "vp9",
+                    "vvenc": "vvc",
+                    "libx264": "h264",
+                    "libx265": "hevc",
+                }[row["codec"]],
+                "vid_duration": duration,
+                "vid_fps": float(row["framerate"]),
+                "vid_height": height,
+                "vid_pix_fmt": "yuv420p",  # same as source
+                "vid_range": "tv",  # to match pix_fmt, otherwise "pc" for "yuvj420p"
+                "vid_size": round((float(row["bitrate"]) / 8.0) / duration),
+                "vid_width": width,
+            }
+            cursor.execute(
+                (
+                    f"INSERT INTO t_vid_video ({', '.join(mendevi_row)}) "
+                    f"VALUES ({', '.join('?'*len(mendevi_row))})"
+                ),
+                list(mendevi_row.values()),
+            )
+
+            # metrics
+            mendevi_row = {
+                "met_ref_vid_id": idx_to_vid_id[int(row["video"])],
+                "met_dis_vid_id": dst_vid_id,
+                "met_msssim": list_to_binary([float(row["ms_ssim"])]),
+                "met_psnr": list_to_binary([float(row["psnr"])]),
+                "met_ssim": list_to_binary([float(row["ssim"])]),
+                "met_vmaf": list_to_binary([float(row["vmaf"])]),
+            }
+            cursor.execute(
+                (
+                    f"INSERT OR IGNORE INTO t_met_metric ({', '.join(mendevi_row)}) "
+                    f"VALUES ({', '.join('?'*len(mendevi_row))})"
+                ),
+                list(mendevi_row.values()),
+            )
+
+
+
+def fill_decode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
+    """Fill the decoding table."""
+    for env_id, csvfile in (
+        (1, "decoding_lenovo.csv"),
+        (2, "decoding_mini.csv"),
+        (3, "decoding_studio.csv"),
+    ):
+        with (pathlib.Path("Decoding") / csvfile).open("r") as csvfile:
+            # video,resolution,framerate,qp,codec,preset,emissions,cpu_energy,ram_energy,total_energy,runtime,iteration,usertime
+            for row in tqdm.tqdm(csv.DictReader(csvfile)):
+                # activity
+                duration = float(row["runtime"])
+                power = float(row["total_energy"]) / duration
+                activity = {
+                    "act_start": time.time(),  # not in mvcd
+                    "act_duration": duration,  # not usertime
+                    "act_rapl_dt": list_to_binary([duration]),
+                    "act_rapl_power": list_to_binary([power]),
+                }
+                (act_id,) = cursor.execute(
+                    (
+                        f"INSERT INTO t_act_activity ({', '.join(activity)}) "
+                        f"VALUES ({', '.join('?'*len(activity))}) RETURNING act_id"
+                    ),
+                    list(activity.values()),
+                ).fetchone()
+
+                # decode
+                height = int(row["resolution"][:-1])
+                width = {540: 960, 720: 1280, 1080: 1920, 2160: 3840}[height]
+                name = (
+                    f"{row['video']}_{height}p_{row['framerate']}_{row['qp']}_{row['codec']}_{row['preset']}"
+                    f".{'h266' if row['codec'] == 'vvenc' else 'mp4'}"
+                )
+                mendevi_row = {
+                    "dec_vid_id": hashlib.md5(name.encode()).hexdigest(),
+                    "dec_env_id": env_id,
+                    "dec_act_id": act_id,
+                    "dec_cmd": "ffmpeg -i vid.mp4 -y temp.yuv",
+                    "dec_decoder": {
+                        "libsvtav1": "libdav1d",
+                        "libvpx-vp9": "libvpx-vp9",
+                        "vvenc": "vvc",
+                        "libx264": "h264",
+                        "libx265": "hevc",
+                    }[row["codec"]],
+                    "dec_height": height,
+                    "dec_pix_fmt":  "yuv420p",  # same as source
+                    "dec_width": width,
+                }
+                cursor.execute(
+                    (
+                        f"INSERT INTO t_dec_decode ({', '.join(mendevi_row)}) "
+                        f"VALUES ({', '.join('?'*len(mendevi_row))})"
+                    ),
+                    list(mendevi_row.values()),
+                )
+
 
 if __name__ == "__main__":
     sql_dataset = create_database(DATABASE)
@@ -224,5 +336,8 @@ if __name__ == "__main__":
         fill_t_env_environment(cursor)
         print("t_vid_video")
         idx_to_vid_id = fill_t_vid_video(cursor)
-        print("t_encode")
+        print("encode")
         fill_encode(cursor, idx_to_vid_id)
+        print("decode")
+        fill_decode(cursor, idx_to_vid_id)
+
