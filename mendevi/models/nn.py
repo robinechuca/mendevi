@@ -124,7 +124,7 @@ class DNN(Model):
     niter : int
         The total number of iteration during the .fit method (read and write).
     learning_rate : float
-        The adam learning rate durring the .fit method (read and write).
+        The adam learning rate during the .fit method (read and write).
 
     """
 

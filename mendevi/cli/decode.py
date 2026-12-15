@@ -22,7 +22,7 @@ from .parse import CallBackType, CopyRamType, ResolutionParamType, parse_videos_
 
 REPEAT = 5  # number of repetition by default
 FAMILIES = sorted({f for fcs in DECODERS_CAT.values() for f, _ in fcs})
-DECODE_DOCSTRING = f"""Measures activity during decoding.
+DOCSTRING = f"""Measures activity during decoding.
 
 \b
 Parameters
@@ -121,7 +121,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     prt.print(f"copy ram  : { {0.0: 'yes', math.inf: 'no'}.get(kwargs['ram'], kwargs['ram']) }")
 
 
-@click.command(help=DECODE_DOCSTRING)
+@click.command(help=DOCSTRING)
 @click.argument("videos", nargs=-1, type=click.Path())
 @click.option("-d", "--database", type=click.Path(), help="The database path.")
 @click.option(

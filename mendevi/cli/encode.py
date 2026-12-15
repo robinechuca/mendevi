@@ -29,7 +29,7 @@ from .parse import (
     parse_videos_database,
 )
 
-ENCODE_DOCSTRING = f"""Measures activity during encoding.
+DOCSTRING = f"""Measures activity during encoding.
 
 \b
 Parameters
@@ -187,7 +187,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     prt.print(f"copy ram  : { {0.0: 'yes', math.inf: 'no'}.get(kwargs['ram'], kwargs['ram']) }")
 
 
-@click.command(help=ENCODE_DOCSTRING)
+@click.command(help=DOCSTRING)
 @click.argument("videos", type=click.Path(), nargs=-1)
 @click.option("-d", "--database", type=click.Path(), help="The database path.")
 @click.option(
@@ -266,7 +266,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     help="'yes', 'no' or threshold: To manage video copy in ramdisk or local disk.",
 )
 def main(videos: tuple, database: str | None = None, **kwargs: dict) -> None:
-    """See docstring at ENCODE_DOCSTRING."""
+    """See docstring at DOCSTRING."""
     with Printer("Parse configuration...") as prt:
         videos, database = parse_videos_database(prt, videos, database)
         assert videos, "at least one video is required"

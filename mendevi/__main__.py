@@ -42,6 +42,7 @@ def main() -> None:
 
 
 # same as main.add_command but with lazy import
+main.add_lazy_command("mendevi.cli.compress.main", "compress")
 main.add_lazy_command("mendevi.cli.decode.main", "decode")
 main.add_lazy_command("mendevi.cli.doc.main", "doc")
 main.add_lazy_command("mendevi.cli.download.main", "download")
