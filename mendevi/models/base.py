@@ -513,13 +513,17 @@ class Model(metaclass=MetaModel):
         """Return the bibtex citation."""
         raise NotImplementedError
 
-    def extract_video_props(self, video: pathlib.Path | str) -> dict[str]:
+    def extract_video_props(
+        self, video: pathlib.Path | str, database: pathlib.Path | str | None = None,
+    ) -> dict[str]:
         """Excerpt from the video, useful settings for the model.
 
         Parameters
         ----------
         video : pathlike
             The path to the video whose behavior we want to ``predict``.
+        database : pathlike, default=/tmp/model.db
+            The location of the dataset. It is used b :py:func:`mendevi.probe.probe_and_store`.
 
         Returns
         -------
@@ -538,7 +542,11 @@ class Model(metaclass=MetaModel):
         assert video.exists(), video
 
         # 1) creation of the database
-        database = pathlib.Path(tempfile.gettempdir()) / "model.db"
+        database = (
+            pathlib.Path(tempfile.gettempdir()) / "model.db"
+            if database is None else
+            pathlib.Path(database).expanduser()
+        )
         if not database.exists():
             create_database(database)
 

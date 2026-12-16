@@ -15,7 +15,7 @@ from mendevi.database.create import create_database
 from mendevi.database.serialize import binary_to_list, list_to_binary
 from mendevi.download.decapsulation import retrive_file
 
-DATABASE = pathlib.Path("athena_mvcd.db")
+DATABASE = pathlib.Path("mvcd_athena.db")
 
 
 def fill_t_env_environment(cursor: sqlite3.Cursor) -> None:
@@ -175,6 +175,7 @@ def fill_t_act_activity(cursor: sqlite3.Cursor, row: dict) -> int:
     ).fetchone()
     return act_id
 
+
 def height_width_name(row: dict) -> tuple[int, int, str]:
     """Return the height, the width and the video name."""
     height = int(row["resolution"][:-1])
@@ -205,7 +206,7 @@ def fill_encode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                 f"-preset {row['preset']} -c:v {row['codec']} -qp {row['qp']} "
                 "/tmp/dst.mp4"
             )
-            dst_vid_id = hashlib.md5(name.encode()).hexdigest()
+            dst_vid_id = hashlib.md5(name.encode()).digest()
             mendevi_row = {  # no enc_log, enc_threads
                 "enc_src_vid_id": idx_to_vid_id[int(row["video"])],
                 "enc_dst_vid_id": dst_vid_id,
@@ -294,19 +295,19 @@ def fill_decode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                 # decode (https://github.com/cd-athena/MVCD/blob/main/run_decoding.py)
                 height, width, name = height_width_name(row)
                 mendevi_row = {
-                    "dec_vid_id": hashlib.md5(name.encode()).hexdigest(),
+                    "dec_vid_id": hashlib.md5(name.encode()).digest(),
                     "dec_env_id": env_id,
                     "dec_act_id": act_id,
                     "dec_cmd": "ffmpeg -i vid.mp4 -y temp.yuv",
                     "dec_decoder": {
                         "libsvtav1": "libdav1d",
                         "libvpx-vp9": "libvpx-vp9",
-                        "vvenc": "vvc",
+                        "vvenc": "libvvdec",  # native vvc decoding was not available in ffmpeg 6
                         "libx264": "h264",
                         "libx265": "hevc",
                     }[row["codec"]],
                     "dec_height": height,
-                    "dec_pix_fmt":  "yuv420p",  # same as source
+                    "dec_pix_fmt": "yuv420p",  # same as source
                     "dec_width": width,
                 }
                 cursor.execute(
@@ -320,11 +321,11 @@ def fill_decode(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
 
 def fill_decode_upscaling(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
     """Fill the decoding table."""
-    for env_id, csvfile in (
-        (1, "decoding_upscaling_lenovo.csv"),
-        (1, "decoding_upscaling_lenovo_libvvenc.csv"),
-        (2, "decoding_upscaling_mini.csv"),
-        (3, "decoding_upscaling_studio.csv"),
+    for env_id, csvfile, decoder in (
+        (1, "decoding_upscaling_lenovo.csv", "libvvdec"),
+        (1, "decoding_upscaling_lenovo_libvvenc.csv", "vvc"),  # mail answear of the author Mohammad
+        (2, "decoding_upscaling_mini.csv", "libvvdec"),
+        (3, "decoding_upscaling_studio.csv", "libvvdec"),
     ):
         with (pathlib.Path("Decoding and upscaling") / csvfile).open("r") as csvfile:
             # video,resolution,framerate,qp,codec,preset,emissions,cpu_energy,ram_energy,total_energy,runtime,iteration,usertime
@@ -335,7 +336,7 @@ def fill_decode_upscaling(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                 # decode (https://github.com/cd-athena/MVCD/blob/main/run_decoding.py)
                 height, width, name = height_width_name(row)
                 mendevi_row = {
-                    "dec_vid_id": hashlib.md5(name.encode()).hexdigest(),
+                    "dec_vid_id": hashlib.md5(name.encode()).digest(),
                     "dec_env_id": env_id,
                     "dec_act_id": act_id,
                     "dec_cmd": "ffmpeg -i vid.mp4 -vf scale=3840x2160 -y temp.yuv",
@@ -343,7 +344,7 @@ def fill_decode_upscaling(cursor: sqlite3.Cursor, idx_to_vid_id: dict) -> None:
                         "libsvtav1": "libdav1d",
                         "libvpx-vp9": "libvpx-vp9",
                         "vvenc": "vvc",
-                        "libvvenc": "vvc",
+                        "libvvenc": decoder,
                         "libx264": "h264",
                         "libx265": "hevc",
                     }[row["codec"]],
