@@ -24,6 +24,7 @@ from mendevi.utils import compute_video_hash, get_pix_fmt, get_rate_video, get_r
 from .parse import (
     CallBackType,
     CopyRamType,
+    FloatParamType,
     PixelParamType,
     ResolutionParamType,
     parse_videos_database,
@@ -52,6 +53,10 @@ encoder : tuple[str], default=("libx264", "libsvtav1")
     The encoders and therefore the codecs to use.
     The available encoders are:
         -{"\n        -".join(sorted(ENCODERS))}
+quality : tuple[float], optional
+    If provided, overwrite the ``points`` parameters.
+    It is a way to force a few specific values of ``quality``.
+    0.0 for the best quality and 1.0 for the worst.
 points : int, default=16
     The number of different qualities to use.
     It is an indirect way to determine the CRF, the bitrate or the QP.
@@ -88,6 +93,25 @@ ram : float
 
 """
 
+def _parse_quality(prt: Printer, kwargs: dict) -> None:
+    """Help for _parse_args."""
+    assert isinstance(kwargs["quality"], tuple), kwargs["quality"].__class__.__name__
+    if kwargs["quality"]:
+        assert all(isinstance(q, float) for q in kwargs["quality"]), kwargs["quality"]
+        assert all(0.0 <= q <= 1.0 for q in kwargs["quality"]), kwargs["quality"]
+        kwargs["quality"] = np.asarray(kwargs["quality"], dtype=np.float16).tolist()
+        prt.print(f"qualities : {', '.join(map(str, kwargs['quality']))}")
+    else:
+        assert isinstance(kwargs["points"], int), kwargs["points"].__class__.__name__
+        assert kwargs["points"] >= 1, kwargs["points"]
+        kwargs["quality"] = np.linspace(
+            1.0/(kwargs["points"]+1),
+            kwargs["points"]/(kwargs["points"]+1),
+            kwargs["points"],
+            dtype=np.float16,
+        ).tolist()
+        prt.print(f"qualities : k/{kwargs['points']+1}, k \u2208 [1, {kwargs['points']}]")
+
 
 def _parse_args(prt: Printer, kwargs: dict) -> None:
     """Verification of the arguments."""
@@ -108,16 +132,8 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     assert all(e in ENCODERS for e in kwargs["encoder"]), kwargs["encoder"]
     prt.print(f"encoders  : {', '.join(kwargs['encoder'])}")
 
-    # points
-    assert isinstance(kwargs["points"], int), kwargs["points"].__class__.__name__
-    assert kwargs["points"] >= 1, kwargs["points"]
-    kwargs["quality"] = np.linspace(
-        1.0/(kwargs["points"]+1),
-        kwargs["points"]/(kwargs["points"]+1),
-        kwargs["points"],
-        dtype=np.float16,
-    ).tolist()
-    prt.print(f"qualities : k/{kwargs['points']+1}, k \u2208 [1, {kwargs['points']}]")
+    # quality / points
+    _parse_quality(prt, kwargs)
 
     # threads
     assert isinstance(kwargs["threads"], tuple), kwargs["threads"].__class__.__name__
@@ -209,6 +225,12 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     default=["libx264", "libsvtav1"],
     multiple=True,
     help="The encoder name.",
+)
+@click.option(
+    "-q", "--quality",
+    type=FloatParamType(),
+    multiple=True,
+    help="The quality for each encoder, 0.0 for the nbest, 1.0 for the worst",
 )
 @click.option(
     "-n", "--points",

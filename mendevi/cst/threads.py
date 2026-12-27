@@ -6,4 +6,7 @@
 according to https://mendevi.readthedocs.io/latest/dataset/explore/multithread.html
 """
 
-THREADS: int = 8
+import os
+
+THREADS_MAX: int = 8
+THREADS = min(THREADS_MAX, os.cpu_count()//2)

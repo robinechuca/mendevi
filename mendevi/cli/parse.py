@@ -3,6 +3,7 @@
 
 """Parse and verify some user input."""
 
+import fractions
 import importlib
 import inspect
 import math
@@ -84,6 +85,24 @@ class CopyRamType(click.ParamType):
         if value < 0.0:
             self.fail(f"{value!r} is not positive", param, ctx)
         return value
+
+
+class FloatParamType(click.ParamType):
+    """Parse a float as a rational."""
+
+    name = "float"
+
+    def convert(self, value: str | float, param: click.Option, ctx: click.Context) -> float:
+        """Cast to float."""
+        match value:
+            case float():
+                return value
+            case int():
+                return float(value)
+            case str():
+                return float(fractions.Fraction(value))
+        self.fail(f"{value!r} is not castable to float", param, ctx)
+        return None
 
 
 class PixelParamType(click.ParamType):

@@ -347,11 +347,11 @@ def try_decode_sample_encoder(sample: pathlib.Path, decoder: str) -> bool:
 
 def available_decoders(codec: str, pix_fmt: str) -> tuple[str, str | None]:
     """Yield the ffmpeg encoder to decode the video from an accelerated device."""
-    sample = create_video_sample(codec, pix_fmt)
-
     # general: -hwaccel cuda -hwaccel_output_format cuda
     if not (candidates := DECODERS_CAT.get(codec, [])):
         logging.getLogger(__name__).info("no decoder tested for the codec %s", codec)
-    for family, decoder in candidates:
-        if try_decode_sample_encoder(sample, decoder):
-            yield family, decoder
+    else:
+        sample = create_video_sample(codec, pix_fmt)
+        for family, decoder in candidates:
+            if try_decode_sample_encoder(sample, decoder):
+                yield family, decoder
