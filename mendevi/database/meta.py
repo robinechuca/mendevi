@@ -98,6 +98,11 @@ ALL_EXTRACTORS = {
         "None if size is None or video_duration is None else 8.0 * size / video_duration",
         Scale.LOGARITHMIC,
     ),
+    "brisque": Extractor(
+        "Average BRISQUE complexity",
+        extract.extract_brisque,
+        Scale.LINEAR,
+    ),
     "category": Extractor(
         "3GPP TR 26.955, 5G Video Codec Characteristics",
         (

@@ -234,6 +234,8 @@ Table t_vid_video
 +--------------------------+----------------+---------------------------------+
 | :ref:`vid_width`         | *SMALLINT*     | video width in pixels           |
 +--------------------------+----------------+---------------------------------+
+| :ref:`vid_brisque`       | *LONGLONGBLOB* | spatial brisque values          |
++--------------------------+----------------+---------------------------------+
 | :ref:`vid_rms_sobel`     | *LONGLONGBLOB* | spatial sobel rms metric values |
 +--------------------------+----------------+---------------------------------+
 | :ref:`vid_rms_time_diff` | *LONGLONGBLOB* | temporal rms metric values      |
@@ -403,6 +405,17 @@ vid_width
 ^^^^^^^^^
 
 The width of the video in pixels, after being decoded.
+
+.. _vid_brisque:
+
+vid_brisque
+^^^^^^^^^^^
+
+The serialised list of the spatial BRISQUE complexity
+Catched by ``cutcutcodec.video_metrics(video, brisque=True)["brisque"]``. It use only the Y channel.
+Although this version is fully integrated into cutcutcodec, it is derived from `this source code <https://github.com/photosynthesis-team/piq/blob/master/piq/brisque.py>`_. You can find the original paper `here <https://live.ece.utexas.edu/publications/2012/TIP%20BRISQUE.pdf>`_.
+
+To deserialize into an exploitable numpy array, please use the function :py:func:`mendevi.database.serialize.binary_to_list`.
 
 .. _vid_rms_sobel:
 

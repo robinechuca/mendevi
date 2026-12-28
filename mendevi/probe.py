@@ -11,7 +11,7 @@ import sqlite3
 import numpy as np
 import orjson
 from context_verbose import Printer
-from flufl.lock import Lock
+from flufl.lock import Lock, NotLockedError
 lazy import cutcutcodec
 
 from mendevi.database.serialize import list_to_binary
@@ -71,7 +71,10 @@ def _fill_vid_table(
     if not fields:
         return lock_conn
     lock_conn[1].close()
-    lock_conn[0].unlock()  # release
+    try:
+        lock_conn[0].unlock()  # release
+    except NotLockedError:
+        pass
 
     # fill missing fields
     pad = max(map(len, fields)) - 4
@@ -200,7 +203,10 @@ def _fill_met_table(
     if not fields:
         return lock_conn
     lock_conn[1].close()
-    lock_conn[0].unlock()
+    try:
+        lock_conn[0].unlock()  # release
+    except NotLockedError:
+        pass
     fields = sorted(fields)  # to frozen order in sql request and for printing repetability
 
     # fill missing fields

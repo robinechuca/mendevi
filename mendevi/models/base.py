@@ -18,6 +18,7 @@ import typing
 import numpy as np
 import torch
 from context_verbose import Printer
+from flufl.lock import NotLockedError
 lazy import cutcutcodec
 
 from mendevi.cst.decoders import DECODERS
@@ -561,7 +562,10 @@ class Model(metaclass=MetaModel):
         # 3) call probe
         if (lock_conn := probe_and_store(database, video, **probe_kwargs)) is not None:
             lock_conn[1].close()
-            lock_conn[0].unlock()  # release
+            try:
+                lock_conn[0].unlock()  # release
+            except NotLockedError:
+                pass
 
         # 4) select lthe labels deducible from probe
         # to verify that a value can be extracted from probe,

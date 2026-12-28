@@ -80,6 +80,7 @@ def create_database(filename: str | bytes | pathlib.Path) -> None:
             vid_width SMALLINT CHECK(vid_width > 0),
 
             /* NON COMPARATIVE METRICS */
+            vid_brisque LONGBLOB,
             vid_rms_sobel LONGBLOB,
             vid_rms_time_diff LONGBLOB,
             vid_spatial_dct LONGBLOB,

@@ -261,6 +261,22 @@ def extract_act_duration(raw: dict[str]) -> float:
 
 
 @verif
+@SqlLinker("t_vid_video.vid_brisque")
+def extract_brisque(raw: dict[str]) -> str:
+    """Return the BRISQUE complexity.
+
+    Parameters
+    ----------
+    raw : dict[str]
+        The result line of select request.
+
+    """
+    if (comp := raw["vid_brisque"]) is None:
+        return None
+    return float(np.nanmean(binary_to_list(comp)))
+
+
+@verif
 @SqlLinker("t_dst_video.vid_codec")
 def extract_codec(raw: dict[str]) -> str:
     """Return the codec name.

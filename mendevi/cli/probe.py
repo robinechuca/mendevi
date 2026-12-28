@@ -25,6 +25,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     if kwargs["ref"]:
         prt.print(f"ref       : {', '.join(r.name for r in kwargs['ref'])}")
     for met in [
+        "brisque",
         "lpips_alex",
         "lpips_vgg",
         "msssim",
@@ -53,8 +54,21 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     multiple=True,
     help="The reference video for comparative metrics.",
 )
-@click.option("--lpips-alex/--no-lpips-alex", default=False, help="Compute the LPIPS-ALEX or not.")
-@click.option("--lpips-vgg/--no-lpips-vgg", default=False, help="Compute the LPIPS-VGG or not.")
+@click.option(
+    "--brisque/--no-brisque",
+    default=False,
+    help="Compute the BRISQUE complecxity or not.",
+)
+@click.option(
+    "--lpips-alex/--no-lpips-alex",
+    default=False,
+    help="Compute the LPIPS-ALEX metric or not.",
+)
+@click.option(
+    "--lpips-vgg/--no-lpips-vgg",
+    default=False,
+    help="Compute the LPIPS-VGG metric or not.",
+)
 @click.option(
     "--msssim/--no-msssim",
     default=False,
@@ -123,9 +137,9 @@ def main(videos: tuple[str], database: str | None = None, **kwargs: dict) -> Non
     lpips_alex, lpips_vgg, psnr, ssim, vif, vmaf : boolean
         If True, compute the comparative video metric, otherwise, skip it.
         By default, only psnr and ssim are activated.
-    rms_sobel, rms_time_diff, spatial_dct, tc_dct, temporal_dct, uvq : boolean
-        If True, compute the absolute uvq metric, otherwise, skip it.
-        By default, only uvq is disable.
+    brisque, rms_sobel, rms_time_diff, spatial_dct, tc_dct, temporal_dct, uvq : boolean
+        If True, compute the absolute no reference metric, otherwise, skip it.
+        By default, only brisque and uvq are disable.
 
     """
     with Printer("Parse configuration...") as prt:

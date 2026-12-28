@@ -256,6 +256,7 @@ def get_transcode_cmd(src: pathlib.Path, dst: pathlib.Path, **kwargs: dict) -> C
             cmd.decode = decoder
     if vid_filter:
         cmd.vid_filter = (f"{cmd.vid_filter}," if cmd.vid_filter else "") + vid_filter
+    cmd.output = ["-map", "0:V:0", *cmd.output]  # exclude every streams except the main video
     return cmd
 
 
