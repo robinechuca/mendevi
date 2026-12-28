@@ -562,10 +562,8 @@ class Model(metaclass=MetaModel):
         # 3) call probe
         if (lock_conn := probe_and_store(database, video, **probe_kwargs)) is not None:
             lock_conn[1].close()
-            try:
+            with contextlib.suppress(NotLockedError):
                 lock_conn[0].unlock()  # release
-            except NotLockedError:
-                pass
 
         # 4) select lthe labels deducible from probe
         # to verify that a value can be extracted from probe,

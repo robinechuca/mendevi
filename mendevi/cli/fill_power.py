@@ -3,6 +3,7 @@
 
 """Attempt to complete the empty fields 'act_wattmeter*'."""
 
+import contextlib
 import datetime as dt
 import logging
 import sqlite3
@@ -12,7 +13,7 @@ lazy import pathlib
 import click
 import tqdm
 from context_verbose import Printer
-from flufl.lock import Lock
+from flufl.lock import Lock, NotLockedError
 lazy import torch
 
 from mendevi.database.serialize import list_to_binary
@@ -93,6 +94,7 @@ def main(database: str, **kwargs: dict) -> None:
     def _flush_buff(buff: list, database: pathlib.Path) -> None:
         """Add the fields into the database."""
         with (
+            contextlib.suppress(NotLockedError),
             Lock(str(database.with_suffix(".lock")), lifetime=dt.timedelta(seconds=600)),
             sqlite3.connect(database) as conn,
         ):

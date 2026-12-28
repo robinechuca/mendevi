@@ -16,7 +16,7 @@ import uuid
 import numpy as np
 import orjson
 from context_verbose import Printer
-from flufl.lock import Lock
+from flufl.lock import Lock, NotLockedError
 lazy import cutcutcodec
 
 from mendevi.cmd import CmdFFMPEG, apply_callback
@@ -162,6 +162,7 @@ def encode_and_store(
     dst, cmd, log, activity = encode(src, **kwargs)
 
     with (
+        contextlib.suppress(NotLockedError),
         Lock(str(database.with_suffix(".lock")), lifetime=dt.timedelta(seconds=600)),
         sqlite3.connect(database) as conn,
     ):

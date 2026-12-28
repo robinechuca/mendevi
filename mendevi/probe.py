@@ -3,6 +3,7 @@
 
 """Perform the metrics and video properties measures."""
 
+import contextlib
 import datetime as dt
 import logging
 import pathlib
@@ -71,10 +72,8 @@ def _fill_vid_table(
     if not fields:
         return lock_conn
     lock_conn[1].close()
-    try:
+    with contextlib.suppress(NotLockedError):
         lock_conn[0].unlock()  # release
-    except NotLockedError:
-        pass
 
     # fill missing fields
     pad = max(map(len, fields)) - 4
@@ -112,6 +111,7 @@ def _fill_vid_table(
     # update result
     fields = list(fields)  # to frozen order for sql request
     with (
+        contextlib.suppress(NotLockedError),
         Lock(str(database.with_suffix(".lock")), lifetime=dt.timedelta(seconds=600)),
         sqlite3.connect(database) as conn,
     ):
@@ -203,10 +203,8 @@ def _fill_met_table(
     if not fields:
         return lock_conn
     lock_conn[1].close()
-    try:
+    with contextlib.suppress(NotLockedError):
         lock_conn[0].unlock()  # release
-    except NotLockedError:
-        pass
     fields = sorted(fields)  # to frozen order in sql request and for printing repetability
 
     # fill missing fields
@@ -231,6 +229,7 @@ def _fill_met_table(
 
     # update result
     with (
+        contextlib.suppress(NotLockedError),
         Lock(str(database.with_suffix(".lock")), lifetime=dt.timedelta(seconds=600)),
         sqlite3.connect(database) as conn,
     ):

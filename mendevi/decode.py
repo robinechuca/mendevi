@@ -15,7 +15,7 @@ import sqlite3
 import numpy as np
 import orjson
 from context_verbose import Printer
-from flufl.lock import Lock
+from flufl.lock import Lock, NotLockedError
 lazy import cutcutcodec
 
 from mendevi.cmd import CmdFFMPEG, apply_callback
@@ -133,6 +133,7 @@ def decode_and_store(
     cmd, decoder, log, activity = decode(vid, **kwargs)
 
     with (
+        contextlib.suppress(NotLockedError),
         Lock(str(database.with_suffix(".lock")), lifetime=dt.timedelta(seconds=600)),
         sqlite3.connect(database) as conn,
     ):

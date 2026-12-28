@@ -3,6 +3,7 @@
 
 """Fill the SQL database."""
 
+import contextlib
 import datetime as dt
 import pathlib
 import sqlite3
@@ -11,7 +12,7 @@ import time
 import context_verbose as cv
 import numpy as np
 import orjson
-from flufl.lock import Lock
+from flufl.lock import Lock, NotLockedError
 
 from mendevi.measures import Activity
 from mendevi.measures.context import full_context
@@ -94,6 +95,7 @@ def add_environment(database: sqlite3.Cursor | str | bytes | pathlib.Path) -> in
         database = pathlib.Path(database).expanduser()
         assert is_sqlite(database), database
         with (
+            contextlib.suppress(NotLockedError),
             Lock(str(database.with_suffix(".lock")), lifetime=dt.timedelta(seconds=1800)),
             sqlite3.connect(database) as conn,
         ):
