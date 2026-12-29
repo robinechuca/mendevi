@@ -9,8 +9,8 @@ import struct
 import threading
 import time
 
-import serial  # uv pip install pyserial
 from serial.tools.list_ports import comports
+lazy import serial  # uv pip install pyserial
 
 HEADER: bytes = b"\xfe\xfd\xfc\xfb"  # comes from adecwatts c code 'read_device_values'
 BAUD: int = 921600

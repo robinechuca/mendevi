@@ -37,6 +37,7 @@ license-files = ["LICENSE"]
 keywords = [
     "av1",
     "avc",
+    "brisque",
     "consumption",
     "datasets",
     "energy",
