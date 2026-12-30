@@ -68,6 +68,7 @@ It manages the following parameters:
 #. Provides a guide to compile ffmpeg with all optimizations in order to ``compare encoders/decoders at their limits``.
 
 .. caution::
+
     The entire code was written by hand, without the use of generative AI, including the core library cutcutcodec (used for ``prepare`` and ``probe``).
 
 

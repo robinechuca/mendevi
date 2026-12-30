@@ -80,8 +80,8 @@ libvpx
     PATH="$HOME/bin:$PATH" make
     make install
 
-libdav1d, libsvtav1, libaom and librav1e
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(av1): libdav1d, libsvtav1, libaom and librav1e
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. code:: shell
 
@@ -136,13 +136,12 @@ libdav1d, libsvtav1, libaom and librav1e
     rm -v $HOME/ffmpeg_build/lib/librav1e.so*
     cp target/release/rav1e $HOME/bin/.
 
-av2
-^^^
-
-It is not yet linked to ffmpeg. (experimental)
+(av2): avmenc, avmdec, libsvtav2
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. code:: shell
 
+    # reference encoder and decoder
     cd $HOME/ffmpeg_sources
     git -C avm pull 2> /dev/null || git clone --depth 1 https://github.com/AOMediaCodec/avm
     mkdir -p avm/build
@@ -153,6 +152,16 @@ It is not yet linked to ffmpeg. (experimental)
     PATH="$HOME/bin:$PATH" make
     make install
     cp avmenc avmdec "$HOME/bin/"
+
+    # libsvtav2 for encoding
+    cd $HOME/ffmpeg_sources
+    git -C SVT-AV2 pull 2> /dev/null || git clone --depth 1 https://github.com/AOMediaCodec/SVT-AV2.git
+    mkdir -p SVT-AV2/build
+    cd SVT-AV2/build
+    PATH="$HOME/bin:$PATH" cmake -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX="$HOME/ffmpeg_build" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS" ..
+    PATH="$HOME/bin:$PATH" make
+    make install
+    cp ../Bin/Release/svtav2 "$HOME/bin/"
 
 vvc
 ^^^
@@ -274,6 +283,9 @@ preparation
     wget -O libvvdec.patch https://raw.githubusercontent.com/wiki/fraunhoferhhi/vvdec/data/patch/v9-libvvdec.patch
     patch -p 1 < libvvdec.patch
 
+    # add patch svtav2 support (for --enable-libsvtav2 flag)
+    git -c user.name=build -c user.email=build@localhost am $HOME/ffmpeg_sources/SVT-AV2/ffmpeg_plugin/n9.0/*.patch
+
     # set context
     export PATH="$HOME/bin:$PATH"
     export PKG_CONFIG_PATH="$HOME/ffmpeg_build/lib/pkgconfig:$PKG_CONFIG_PATH"
@@ -322,6 +334,7 @@ preparation
         --enable-libsoxr
         --enable-libspeex
         --enable-libsvtav1
+        --enable-libsvtav2
         --enable-libtheora
         --enable-libtwolame
         --enable-libvidstab
@@ -377,13 +390,26 @@ compilation
 post process
 ^^^^^^^^^^^^
 
+Compile PyAV
+------------
+
+Rather than installing ``pyav`` via pip, which would result in a duplicate libav installation and limited support, you can compile it by linking it to the libraries installed earlier.
+
 .. code:: shell
 
     cd $HOME/bin
-
-    # compile python 'pyav' package
     uv pip install -v av --no-binary av --no-cache
 
+Clean
+-----
+
+.. caution::
+
+    This step **deletes all working files** and must be run at the very end.
+
+.. code:: shell
+
+    cd $HOME/bin
     # clean files and copy
     rm -rf $HOME/{.cargo,.cmake,.rustup,ffmpeg_build,ffmpeg_sources}
     sudo cp avm* ff* vv* rav1e SvtAv1EncApp x264 x265 vmaf /usr/bin/.

@@ -302,7 +302,6 @@ Ensure that ``transmission-daemon`` is installed correctly with the good permiss
     # open graphical interface in a web browser
     xdg-open http://localhost:9091
 
-
 .. _install_pyav:
 
 pyav (optional)
@@ -517,7 +516,6 @@ To install the latest development version from `GitLab <https://gitlab.inria.fr/
     pyenv activate mendevi  # to be sure to be in a virtual env
     uv pip install -e .[doc,test]
     mendevi test  # to test if the installation is ok
-.. pip uninstall typing_extensions to debug attribute '__default__' of 'typing.ParamSpec' objects is not writable
 
 You can now also compile documentation locally :ref:`documentation`.
 
