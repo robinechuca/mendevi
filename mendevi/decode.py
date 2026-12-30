@@ -30,6 +30,11 @@ DECODERS_CAT = {  # sorted by order of priority
         ("cpu", "libdav1d"),
         ("cpu", "libaom-av1"),
     ],
+    "av2": [
+        # avmdec --rawvideo --output-bit-depth=10 -o - $src |
+        # ffmpeg -f rawvideo -pix_fmt yuv420p10le -s ${W}x${H} -r ${RATE}/${SCALE}" -i -
+        ("cpu", "avmdec"),
+    ],
     "h264": [
         ("cuvid", "h264_cuvid"),
         ("vaapi", "vaapi"),
@@ -262,6 +267,8 @@ def create_video_sample(codec: str, pix_fmt: str) -> pathlib.Path:
     >>> from mendevi.decode import create_video_sample
     >>> create_video_sample("av1", "yuv420p")
     PosixPath('/dev/shm/av1_yuv420p.mp4')
+    >>> create_video_sample("av2", "yuv420p")
+    PosixPath('/dev/shm/av2_yuv420p.ivf')
     >>> create_video_sample("h264", "yuv420p")
     PosixPath('/dev/shm/h264_yuv420p.mp4')
     >>> create_video_sample("hevc", "yuv420p")
@@ -272,6 +279,8 @@ def create_video_sample(codec: str, pix_fmt: str) -> pathlib.Path:
     PosixPath('/dev/shm/vvc_yuv420p.mp4')
     >>> create_video_sample("av1", "yuv420p10le")
     PosixPath('/dev/shm/av1_yuv420p10le.mp4')
+    >>> create_video_sample("av2", "yuv420p10le")
+    PosixPath('/dev/shm/av2_yuv420p10le.ivf')
     >>> create_video_sample("h264", "yuv420p10le")
     PosixPath('/dev/shm/h264_yuv420p10le.mp4')
     >>> create_video_sample("hevc", "yuv420p10le")
@@ -282,21 +291,9 @@ def create_video_sample(codec: str, pix_fmt: str) -> pathlib.Path:
     PosixPath('/dev/shm/vvc_yuv420p10le.mp4')
 
     """
-    sample = pathlib.Path("/dev/shm") / f"{codec}_{pix_fmt}.mp4"
+    sample = pathlib.Path("/dev/shm") / f"{codec}_{pix_fmt}.{'ivf' if codec == 'av2' else 'mp4'}"
     if sample.exists():
         return sample
-    # cmd = CmdFFMPEG(  # error in libvpx-vp9 v1.16.0, ok in v1.15.2
-    #     video="/dev/urandom",
-    #     general=[
-    #         "-y",
-    #         "-f", "rawvideo",
-    #         "-s", "256x256",
-    #         "-pix_fmt", pix_fmt,
-    #         "-r", "1",
-    #         "-to", "2",
-    #     ],
-    #     output=str(sample),
-    # )
     cmd = CmdFFMPEG(
         video=f"nullsrc=size=256x256:rate=1,format={pix_fmt}",
         general=[

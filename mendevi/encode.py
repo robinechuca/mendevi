@@ -90,7 +90,8 @@ def encode(src: pathlib.Path, **kwargs: dict) -> tuple[pathlib.Path, str, str, d
     with cp_shm(src, threshold=kwargs["ram"]) as src_ram:  # copy input video into ram
 
         # find tempfile name
-        dst = src_ram.parent / f"{uuid.uuid4().hex}.mp4"
+        suffix = "ivf" if kwargs["encoder"] == "libsvtav2" else "mp4"
+        dst = src_ram.parent / f"{uuid.uuid4().hex}.{suffix}"
 
         # get cmd
         cmd = get_transcode_cmd(src_ram, dst, **kwargs)
@@ -102,8 +103,8 @@ def encode(src: pathlib.Path, **kwargs: dict) -> tuple[pathlib.Path, str, str, d
                 shlex.quote,
                 (
                     {
-                        str(src_ram): str(src_ram.with_name("src.mp4")),
-                        str(dst): str(dst.with_name("dst.mp4")),
+                        str(src_ram): str(src_ram.with_stem("src")),
+                        str(dst): str(dst.with_stem("dst")),
                     }.get(c, c)
                     for c in user_cmd or cmd
                 ),
@@ -127,13 +128,13 @@ def encode(src: pathlib.Path, **kwargs: dict) -> tuple[pathlib.Path, str, str, d
 
             # compute file hash
             signature = hash_to_signature(compute_video_hash(dst, fast=False))
-            prt.print(f"output video: sample_{signature}.mp4")
+            prt.print(f"output video: sample_{signature}{dst.suffix}")
 
     # move file
-    final_dst = src.parent / f"sample_{signature}.mp4"
+    final_dst = src.parent / f"sample_{signature}{dst.suffix}"
     if not final_dst.exists():
-        shutil.copy(dst, src.parent / f"sample_{signature}_partial.mp4")
-        shutil.move(src.parent / f"sample_{signature}_partial.mp4", final_dst)
+        shutil.copy(dst, src.parent / f"sample_{signature}_partial{dst.suffix}")
+        shutil.move(src.parent / f"sample_{signature}_partial{dst.suffix}", final_dst)
         final_dst.chmod(0o777)
     dst.unlink()
 

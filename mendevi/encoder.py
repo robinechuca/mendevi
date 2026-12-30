@@ -407,15 +407,15 @@ def _encode_libsvtav2(**kwargs: dict) -> list[str]:
         # https://github.com/AOMediaCodec/SVT-AV2/blob/master/Docs/svt-av2-encoder-design.md#5-parallelism
         # lp=1 -> threads=1
         # lp=2 -> threads=2
-        # lp=3 -> threads=5
-        # lp=4 -> threads=11
-        # lp=5 -> threads=16
-        # lp=6 -> threads=25
+        # lp=3 -> threads=5  (not shure)
+        # lp=4 -> threads=11  (not shure)
+        # lp=5 -> threads=16  (not shure)
+        # lp=6 -> threads=25  (not shure)
         return {  # threads to lp
             1: 1,
             2: 2, 3: 2, 4: 2,
             5: 3, 6: 3, 7: 3, 8: 3, 9: 3, 10: 3,
-            11: 4, 12: 4, 13: 4, 14: 4, 15: 4
+            11: 4, 12: 4, 13: 4, 14: 4, 15: 4,
             16: 5, 17: 5, 18: 5, 19: 5, 20: 5, 21: 5, 22: 5, 23: 5, 24: 5,
         }.get(threads, 6)
 
@@ -425,7 +425,6 @@ def _encode_libsvtav2(**kwargs: dict) -> list[str]:
                 "libsvtav2",
                 "-crf", str(round(kwargs["quality"]*255.0)),
                 "-preset", {"slow": "1", "medium": "3", "fast": "5"}[kwargs["effort"]],
-                # "-tune", "ssim",  # not same result as -svtav1-params tune=2
                 "-svtav1-params", f"film-grain=0:lp={libsvtav2_lp(kwargs['threads'])}:tune=2",
             ]
         case "cbr":

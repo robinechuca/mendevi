@@ -383,7 +383,7 @@ compilation
 
     # linkage
     cp "$HOME"/ffmpeg_build/bin/* "$HOME"/bin
-    cp "$HOME"/ffmpeg_build/lib/lib{avcodec,avdevice,avfilter,avformat,avutil,swresample,swscale}.so* "$HOME"/bin
+    cp "$HOME"/ffmpeg_build/lib/lib*.so* "$HOME"/bin
 
     CONTENT=$'export PATH=$HOME/bin:$PATH'
     grep -q "$CONTENT" $HOME/.bashrc || echo "$CONTENT" >> $HOME/.bashrc
