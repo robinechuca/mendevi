@@ -272,9 +272,11 @@ preparation
 
 .. code:: shell
 
+    RELEASE=9.0  # 9.1 not yet supported by libsvtav2 30/12/2026
+
     # download ffmpeg (see https://ffmpeg.org/releases/)
     cd $HOME/ffmpeg_sources
-    wget -O ffmpeg-snapshot.tar.xz https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+    wget -O ffmpeg-snapshot.tar.xz "https://ffmpeg.org/releases/ffmpeg-${RELEASE}.tar.xz"
     mkdir -p ffmpeg && tar -xvf ffmpeg-snapshot.tar.xz -C ffmpeg --strip-components=1
     cd ffmpeg
     # echo -e "$(cat VERSION) [$(date +%Y-%m-%d)] [$(cat RELEASE)]" > VERSION
@@ -284,7 +286,9 @@ preparation
     patch -p 1 < libvvdec.patch
 
     # add patch svtav2 support (for --enable-libsvtav2 flag)
-    git -c user.name=build -c user.email=build@localhost am $HOME/ffmpeg_sources/SVT-AV2/ffmpeg_plugin/n9.0/*.patch
+    for p in "$HOME/ffmpeg_sources/SVT-AV2/ffmpeg_plugin/n${RELEASE}/"*.patch; do
+        patch -p1 --forward < "$p" || { echo "ECHEC : $p"; break; }
+    done
 
     # set context
     export PATH="$HOME/bin:$PATH"
