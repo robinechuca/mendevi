@@ -345,7 +345,7 @@ def _encode_libsvtav1(**kwargs: dict) -> list[str]:
     """Return the ffmpeg arguments."""
     def libsvtav1_lp(threads: int) -> int:
         """Convert threads in parralel level."""
-        # https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/master/Source/Lib/Globals/enc_handle.c#L613
+        # https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/master/Source/Lib/Globals/enc_handle.c#L545
         # lp=1 -> threads=1
         # lp=2 -> threads=2
         # lp=3 -> threads=8
@@ -390,6 +390,60 @@ def _encode_libsvtav1(**kwargs: dict) -> list[str]:
                 "-qp", str(round(kwargs["quality"]*63.0)),
                 "-preset", {"slow": "4", "medium": "6", "fast": "8"}[kwargs["effort"]],
                 "-svtav1-params", f"film-grain=0:lp={libsvtav1_lp(kwargs['threads'])}:tune=2",
+            ]
+    msg = f"only the mode 'crf', 'cbr' and 'qp' allow, not {kwargs['mode']}"
+    raise ValueError(msg)
+
+
+@decorator_pix_fmt
+def _encode_libsvtav2(**kwargs: dict) -> list[str]:
+    """Return the ffmpeg arguments.
+
+    Parameters based on https://github.com/AOMediaCodec/SVT-AV2/blob/master/Docs/Parameters.md
+    and https://github.com/AOMediaCodec/SVT-AV2/blob/master/ffmpeg_plugin/README.md
+    """
+    def libsvtav2_lp(threads: int) -> int:
+        """Convert threads in parralel level."""
+        # https://github.com/AOMediaCodec/SVT-AV2/blob/master/Docs/svt-av2-encoder-design.md#5-parallelism
+        # lp=1 -> threads=1
+        # lp=2 -> threads=2
+        # lp=3 -> threads=5
+        # lp=4 -> threads=11
+        # lp=5 -> threads=16
+        # lp=6 -> threads=25
+        return {  # threads to lp
+            1: 1,
+            2: 2, 3: 2, 4: 2,
+            5: 3, 6: 3, 7: 3, 8: 3, 9: 3, 10: 3,
+            11: 4, 12: 4, 13: 4, 14: 4, 15: 4
+            16: 5, 17: 5, 18: 5, 19: 5, 20: 5, 21: 5, 22: 5, 23: 5, 24: 5,
+        }.get(threads, 6)
+
+    match kwargs["mode"]:
+        case "crf":
+            return [
+                "libsvtav2",
+                "-crf", str(round(kwargs["quality"]*255.0)),
+                "-preset", {"slow": "1", "medium": "3", "fast": "5"}[kwargs["effort"]],
+                # "-tune", "ssim",  # not same result as -svtav1-params tune=2
+                "-svtav1-params", f"film-grain=0:lp={libsvtav2_lp(kwargs['threads'])}:tune=2",
+            ]
+        case "cbr":
+            # CBR is only available with low delay
+            rate = f"{min(100_000, quality_to_rate(kwargs))}k"
+            return [
+                "libsvtav2",
+                "-b:v", rate, "-minrate", rate, "-maxrate", rate, "-bufsize", rate,
+                "-preset", {"slow": "1", "medium": "3", "fast": "5"}[kwargs["effort"]],
+                "-svtav1-params",
+                f"rc=2:film-grain=0:lp={libsvtav2_lp(kwargs['threads'])}:pred-struct=1",
+            ]
+        case "qp":
+            return [
+                "libsvtav2",
+                "-qp", str(round(kwargs["quality"]*255.0)),
+                "-preset", {"slow": "1", "medium": "3", "fast": "5"}[kwargs["effort"]],
+                "-svtav1-params", f"film-grain=0:lp={libsvtav2_lp(kwargs['threads'])}:tune=2",
             ]
     msg = f"only the mode 'crf', 'cbr' and 'qp' allow, not {kwargs['mode']}"
     raise ValueError(msg)

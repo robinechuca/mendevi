@@ -113,6 +113,7 @@ def create_database(filename: str | bytes | pathlib.Path) -> None:
             env_kernel_version TINYTEXT,
             env_librav1e_version MEDIUMTEXT,
             env_libsvtav1_version MEDIUMTEXT,
+            env_libsvtav2_version MEDIUMTEXT,
             env_libvpx_vp9_version MEDIUMTEXT,
             env_libvvdec_version MEDIUMTEXT,
             env_libvvenc_version MEDIUMTEXT,

@@ -612,6 +612,8 @@ Table t_env_environment
 +-------------------------------+--------------+-------------------------------+
 | :ref:`env_libsvtav1_version`  | *MEDIUMTEXT* | the version of libsvtav1      |
 +-------------------------------+--------------+-------------------------------+
+| :ref:`env_libsvtav2_version`  | *MEDIUMTEXT* | the version of libsvtav2      |
++-------------------------------+--------------+-------------------------------+
 | :ref:`env_libvpx_vp9_version` | *MEDIUMTEXT* | the version of libvpx-vp9     |
 +-------------------------------+--------------+-------------------------------+
 | :ref:`env_libvvdec_version`   | *MEDIUMTEXT* | the version of libvvdec       |
@@ -728,6 +730,13 @@ The version of the libsvtav1 encoder and the version of the compiler for this li
 
     v3.1.0-327-gf42da0a0
     GCC 14.2.0 64 bit
+
+.. _env_libsvtav2_version:
+
+env_libsvtav2_version
+^^^^^^^^^^^^^^^^^^^^^
+
+Not yet implemented, empty field.
 
 .. _env_libvpx_vp9_version:
 
@@ -1164,7 +1173,7 @@ Possible values are ``fast``, ``medium`` and ``slow``.
 enc_encoder
 ^^^^^^^^^^^
 
-The ffmpeg encoder name. Possible values are ``av1_nvenc``, ``av1_vaapi``, ``h264_nvenc``, ``h264_vaapi``, ``hevc_nvenc``, ``hevc_vaapi``, ``libaom-av1``, ``libopenh264``, ``librav1e``, ``libsvtav1``, ``libvpx-vp9``, ``libvvenc``, ``libx264``, ``libx265`` and ``vp9_vaapi``.
+The ffmpeg encoder name. Possible values are ``av1_nvenc``, ``av1_vaapi``, ``h264_nvenc``, ``h264_vaapi``, ``hevc_nvenc``, ``hevc_vaapi``, ``libaom-av1``, ``libopenh264``, ``librav1e``, ``libsvtav1``, ``libsvtav2``, ``libvpx-vp9``, ``libvvenc``, ``libx264``, ``libx265`` and ``vp9_vaapi``.
 
 .. _enc_filter:
 

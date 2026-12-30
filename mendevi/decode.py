@@ -310,6 +310,7 @@ def create_video_sample(codec: str, pix_fmt: str) -> pathlib.Path:
     if (
         encode := {
             "av1": "libsvtav1",
+            "av2": "libsvtav2",
             "h264": "libx264",
             "hevc": "libx265",
             "vp9": "libvpx-vp9",

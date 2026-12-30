@@ -22,6 +22,7 @@ from mendevi.encoder import (
     _encode_libopenh264,
     _encode_librav1e,
     _encode_libsvtav1,
+    _encode_libsvtav2,
     _encode_libvpx_vp9,
     _encode_libvvenc,
     _encode_libx264,
@@ -126,6 +127,12 @@ def test_encode_librav1e() -> None:
 def test_encode_libsvtav1() -> None:
     """Perform the ffmpeg encoding test on libsvtav1."""
     encode("libsvtav1", _encode_libsvtav1)
+
+
+@pytest.mark.slow
+def test_encode_libsvtav2() -> None:
+    """Perform the ffmpeg encoding test on libsvtav2."""
+    encode("libsvtav2", _encode_libsvtav2)
 
 
 @pytest.mark.slow
