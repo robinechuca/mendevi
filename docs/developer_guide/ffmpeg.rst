@@ -162,7 +162,6 @@ libvpx
     PATH="$HOME/bin:$PATH" make
     make install
     export PKG_CONFIG_PATH="$HOME/ffmpeg_build/lib/pkgconfig:$PKG_CONFIG_PATH"
-    cp ../Bin/Release/svtav2 "$HOME/bin/"
 
 vvc
 ^^^
@@ -266,7 +265,6 @@ vmaf
     meson setup .. --prefix "$HOME/ffmpeg_build" --libdir "$HOME/ffmpeg_build/lib" --buildtype release --default-library=static -Dbuilt_in_models=true -Denable_tools=true -Denable_tests=false -Denable_docs=false -Dc_args="$CFLAGS" -Dcpp_args="$CXXFLAGS"
     ninja
     ninja install
-    cp $HOME/ffmpeg_build/bin/vmaf $HOME/bin/.
 
 preparation
 ^^^^^^^^^^^
@@ -384,9 +382,8 @@ compilation
     make && make install && hash -r
 
     # linkage
-    cp $HOME/ffmpeg_build/bin/x265 $HOME/bin
-    cp $HOME/ffmpeg_build/bin/SvtAv1EncApp $HOME/bin
-    cp $HOME/ffmpeg_build/lib/lib{avcodec,avdevice,avfilter,avformat,avutil,swresample,swscale}.so* $HOME/bin
+    cp "$HOME"/ffmpeg_build/bin/* "$HOME"/bin
+    cp "$HOME"/ffmpeg_build/lib/lib{avcodec,avdevice,avfilter,avformat,avutil,swresample,swscale}.so* "$HOME"/bin
 
     CONTENT=$'export PATH=$HOME/bin:$PATH'
     grep -q "$CONTENT" $HOME/.bashrc || echo "$CONTENT" >> $HOME/.bashrc
