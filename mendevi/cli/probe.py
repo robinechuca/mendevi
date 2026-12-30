@@ -57,7 +57,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
 @click.option(
     "--brisque/--no-brisque",
     default=False,
-    help="Compute the BRISQUE complecxity or not.",
+    help="Compute the BRISQUE complexity or not.",
 )
 @click.option(
     "--lpips-alex/--no-lpips-alex",
