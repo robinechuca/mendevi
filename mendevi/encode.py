@@ -15,9 +15,9 @@ import uuid
 
 import numpy as np
 import orjson
-from context_verbose import Printer
 from flufl.lock import Lock, NotLockedError
 lazy import cutcutcodec
+lazy from context_verbose import Printer
 
 from mendevi.cmd import CmdFFMPEG, apply_callback
 from mendevi.convert import filter_best_order

@@ -12,9 +12,9 @@ lazy import pathlib
 
 import click
 import tqdm
-from context_verbose import Printer
 from flufl.lock import Lock, NotLockedError
 lazy import torch
+lazy from context_verbose import Printer
 
 from mendevi.database.serialize import list_to_binary
 from mendevi.measures.g5kpower import g5kpower

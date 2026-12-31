@@ -9,8 +9,8 @@ import sqlite3
 import click
 import orjson
 import tqdm
-from context_verbose import Printer
 lazy import cutcutcodec
+lazy from context_verbose import Printer
 
 from mendevi.database.meta import merge_extractors
 

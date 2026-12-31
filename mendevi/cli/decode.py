@@ -11,7 +11,7 @@ import sqlite3
 lazy import pathlib
 
 import click
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.database.complete import add_environment
 from mendevi.database.meta import merge_extractors

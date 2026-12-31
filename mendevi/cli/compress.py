@@ -6,7 +6,7 @@
 import pathlib
 
 import click
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.cst.labels import LABELS
 from mendevi.database.meta import extract_names, get_extractor

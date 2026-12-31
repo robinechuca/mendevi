@@ -59,7 +59,7 @@ import sqlite3
 
 import click
 import tqdm
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.database.create import ENV_UNIQUE, create_database
 from mendevi.download.decapsulation import retrive_file

@@ -7,9 +7,9 @@ import hashlib
 import typing
 
 import tqdm
-from context_verbose import Printer
 from matplotlib import axes, figure
 lazy import torch
+lazy from context_verbose import Printer
 
 from mendevi.cst.labels import LABELS
 from mendevi.cst.plot import COLORS, MARKERS, MARKERSIZE

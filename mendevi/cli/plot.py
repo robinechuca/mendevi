@@ -7,10 +7,10 @@ import importlib
 import pathlib
 
 import click
-from context_verbose import Printer
 from pygments import highlight
 from pygments.formatters import TerminalFormatter
 from pygments.lexers import PythonLexer
+lazy from context_verbose import Printer
 
 from mendevi.cst.labels import LABELS
 from mendevi.database.create import is_sqlite

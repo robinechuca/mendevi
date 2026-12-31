@@ -7,7 +7,7 @@ import pathlib
 import random
 
 import click
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.probe import probe_and_store
 from mendevi.utils import compute_video_hash

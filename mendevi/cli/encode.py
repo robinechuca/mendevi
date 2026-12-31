@@ -13,7 +13,7 @@ lazy import pathlib
 
 import click
 import numpy as np
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.cst.encoders import ENCODERS
 from mendevi.cst.threads import THREADS

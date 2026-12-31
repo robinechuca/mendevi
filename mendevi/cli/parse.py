@@ -13,7 +13,6 @@ import typing
 
 import click
 import Levenshtein
-lazy import context_verbose
 lazy from context_verbose import Printer
 
 from mendevi.cst.labels import LABELS
@@ -182,7 +181,7 @@ def parse_expr(
 
 
 def parse_videos_database(
-    prt: context_verbose.Printer,
+    prt: Printer,
     videos: tuple[str],
     database: str | None = None,
     *,

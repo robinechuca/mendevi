@@ -10,7 +10,7 @@ import re
 import subprocess
 
 import tqdm
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 
 def _get_size(compressed_file: pathlib.Path) -> int:

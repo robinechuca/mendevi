@@ -9,7 +9,7 @@ import shlex
 import tempfile
 import typing
 
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.cst.encoders import ENCODERS
 from mendevi.cst.profiles import PROFILES

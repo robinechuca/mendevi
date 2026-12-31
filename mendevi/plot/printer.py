@@ -346,7 +346,7 @@ def print_import() -> list[str]:
         "import pathlib",
         "import sqlite3",
         "",
-        "from context_verbose import Printer",
+        "lazy from context_verbose import Printer",
         "from mendevi.exceptions import RejectError",
         "from mendevi.plot.tools import smartsort, lin_grid, log_grid",
         "from mendevi.utils import best_profile, filecache",

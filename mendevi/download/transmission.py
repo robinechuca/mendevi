@@ -10,7 +10,7 @@ import time
 
 import orjson
 import tqdm
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 
 def add_torrent(

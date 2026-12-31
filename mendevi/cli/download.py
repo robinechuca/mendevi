@@ -4,7 +4,7 @@
 """Download and decapsule a file."""
 
 import click
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.download.decapsulation import retrive_file
 

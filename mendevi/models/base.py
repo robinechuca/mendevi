@@ -17,9 +17,9 @@ import typing
 
 import numpy as np
 import torch
-from context_verbose import Printer
 from flufl.lock import NotLockedError
 lazy import cutcutcodec
+lazy from context_verbose import Printer
 
 from mendevi.cst.decoders import DECODERS
 from mendevi.cst.encoders import ENCODERS

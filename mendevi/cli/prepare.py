@@ -9,7 +9,7 @@ import shutil
 
 import click
 import cutcutcodec
-from context_verbose import Printer
+lazy from context_verbose import Printer
 
 from mendevi.cst import PROFILES
 from mendevi.utils import best_profile, get_resolution

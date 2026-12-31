@@ -8,8 +8,8 @@ import sqlite3
 
 import numpy as np
 import tqdm
-from context_verbose import Printer
 lazy import cutcutcodec
+lazy from context_verbose import Printer
 
 from .create import is_sqlite
 from .serialize import binary_to_list, binary_to_tensor

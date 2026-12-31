@@ -11,9 +11,9 @@ import sqlite3
 
 import numpy as np
 import orjson
-from context_verbose import Printer
 from flufl.lock import Lock, NotLockedError
 lazy import cutcutcodec
+lazy from context_verbose import Printer
 
 from mendevi.database.serialize import list_to_binary
 from mendevi.utils import compute_video_hash
