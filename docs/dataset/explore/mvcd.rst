@@ -74,6 +74,7 @@ Differences
 -----------
 
 .. caution::
+
   The following parameters differ from the original MVCD protocol. These choices are driven by the aim of mendevi, which is to provide reliable energy measurements, rather than to follow a bitrate/distortion benchmarking protocol.
 
 In the original MVCD experiment, the following parameters were used and differ from those adopted in this study:

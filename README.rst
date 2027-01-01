@@ -24,13 +24,13 @@
     :alt: [documentation]
     :target: https://mendevi.readthedocs.io
 
-+-------------------+--------------------------------------------------------------------------------------------------------------------------+
-| Binary Installer  | `PyPI <https://pypi.org/project/mendevi/>`_                                                                              |
-+-------------------+-------------------------------------------------------------+------------------------------------------------------------+
-| Source repository | `Inria GitLab <https://gitlab.inria.fr/rrichard/mendevi/>`_ | `GitHub Mirror <https://github.com/robinechuca/mendevi/>`_ |
-+-------------------+-------------------------------------------------------------+------------------------------------------------------------+
-| Documentation     | `Read the Docs <https://mendevi.readthedocs.io/>`_          | `Inria <https://rrichard.gitlabpages.inria.fr/mendevi/>`_  |
-+-------------------+-------------------------------------------------------------+------------------------------------------------------------+
++-------------------+------------------------------------------------------------------------------------------------------------------------+
+| Binary Installer  | `PyPI <https://pypi.org/project/mendevi>`_                                                                              |
++-------------------+------------------------------------------------------------+-----------------------------------------------------------+
+| Source repository | `Inria GitLab <https://gitlab.inria.fr/rrichard/mendevi>`_ | `GitHub Mirror <https://github.com/robinechuca/mendevi>`_ |
++-------------------+------------------------------------------------------------+-----------------------------------------------------------+
+| Documentation     | `Read the Docs <https://mendevi.readthedocs.io>`_          | `Inria <https://rrichard.gitlabpages.inria.fr/mendevi>`_  |
++-------------------+------------------------------------------------------------+-----------------------------------------------------------+
 
 
 Description
@@ -68,6 +68,7 @@ It manages the following parameters:
 #. Provides a guide to compile ffmpeg with all optimizations in order to ``compare encoders/decoders at their limits``.
 
 .. caution::
+
     The entire code was written by hand, without the use of generative AI, including the core library cutcutcodec (used for ``prepare`` and ``probe``).
 
 
@@ -113,7 +114,7 @@ Citation
 
 If this work is helpful for your research, please consider citing it.
 
-.. code::
+.. code:: text
 
     @software{mendevi,
         author = {Robin Richard and Thomas Maugey and Anne-Cecile Orgerie},
