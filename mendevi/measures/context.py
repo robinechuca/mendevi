@@ -78,25 +78,27 @@ def get_ffmpeg_version() -> str:
     >>> pprint.pprint(get_ffmpeg_version())  # doctest: +ELLIPSIS
     ('ffmpeg version ... Copyright (c) ... the FFmpeg developers\n'
      'built with gcc ...\n'
-     'configuration: --prefix=.../ffmpeg_build --pkg-config-flags=--static '
-     '--extra-cflags=-I/home/robin/ffmpeg_build/include '
-     "--extra-ldflags=-L/home/robin/ffmpeg_build/lib --extra-libs='-lpthread -lm' "
-     '--ld=g++ --bindir=/home/robin/bin --enable-shared --enable-chromaprint '
-     '--enable-frei0r --enable-gpl --enable-ladspa --enable-libaom --enable-libass '
-     '--enable-libbluray --enable-libbs2b --enable-libcaca --enable-libcdio '
-     '--enable-libdav1d --enable-libfdk-aac --enable-libflite '
-     '--enable-libfontconfig --enable-libfreetype --enable-libfribidi '
-     '--enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame '
-     '--enable-libopenh264 --enable-libopenmpt --enable-libopus --enable-libpulse '
-     '--enable-librav1e --enable-librubberband --enable-libshine '
+     'configuration: --prefix=/home/kavalix/ffmpeg_build '
+     '--pkg-config-flags=--static '
+     '--extra-cflags=-I/home/kavalix/ffmpeg_build/include '
+     "--extra-ldflags=-L/home/kavalix/ffmpeg_build/lib --extra-libs='-lpthread "
+     "-lm' --ld=g++ --bindir=/home/kavalix/bin --enable-shared "
+     '--enable-chromaprint --enable-frei0r --enable-gpl --enable-ladspa '
+     '--enable-libaom --enable-libass --enable-libbluray --enable-libbs2b '
+     '--enable-libcaca --enable-libcdio --enable-libdav1d --enable-libfdk-aac '
+     '--enable-libflite --enable-libfontconfig --enable-libfreetype '
+     '--enable-libfribidi --enable-libgme --enable-libgsm --enable-libharfbuzz '
+     '--enable-libmp3lame --enable-libopenh264 --enable-libopenmpt '
+     '--enable-libopus --enable-libpulse --enable-librubberband --enable-libshine '
      '--enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libsvtav1 '
-     '--enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvmaf '
-     '--enable-libvo-amrwbenc --enable-libvorbis --enable-libvpx --enable-libvvdec '
-     '--enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 '
-     '--enable-libxml2 --enable-libxvid --enable-libzimg --enable-libzvbi '
-     '--enable-nonfree --enable-openssl --enable-vaapi --enable-version3 '
-     "--enable-libvpl --disable-libmfx --extra-cflags='-O2 -march=native "
-     "-mtune=native' --extra-cxxflags='-O2 -march=native -mtune=native'\n"
+     '--enable-libsvtav2 --enable-libtheora --enable-libtwolame '
+     '--enable-libvidstab --enable-libvmaf --enable-libvo-amrwbenc '
+     '--enable-libvorbis --enable-libvpx --enable-libvvdec --enable-libvvenc '
+     '--enable-libwebp --enable-libx264 --enable-libx265 --enable-libxml2 '
+     '--enable-libxvid --enable-libzimg --enable-libzvbi --enable-nonfree '
+     '--enable-openssl --enable-vaapi --enable-version3 --enable-libvpl '
+     "--disable-libmfx --extra-cflags='-O2 -march=native -mtune=native' "
+     "--extra-cxxflags='-O2 -march=native -mtune=native'\n"
      'libavutil ...\n'
      'libavcodec ...\n'
      'libavformat ...\n'
