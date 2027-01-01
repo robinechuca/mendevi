@@ -13,7 +13,7 @@
     :alt: [linting: ruff]
     :target: https://docs.astral.sh/ruff
 
-.. image:: https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue
+.. image:: https://img.shields.io/badge/python-3.15%20%7C%203.16-blue
     :alt: [versions]
 
 .. image:: https://static.pepy.tech/badge/mendevi
@@ -68,7 +68,6 @@ It manages the following parameters:
 #. Provides a guide to compile ffmpeg with all optimizations in order to ``compare encoders/decoders at their limits``.
 
 .. caution::
-
     The entire code was written by hand, without the use of generative AI, including the core library cutcutcodec (used for ``prepare`` and ``probe``).
 
 
