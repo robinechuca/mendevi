@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Robin Richard and Thomas Maugey and Anne-Cecile Orgerie
+# Copyright (C) 2027 Robin Richard and Thomas Maugey and Anne-Cecile Orgerie
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Predict the energy and the quality based on a neuronal network."""
