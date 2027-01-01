@@ -25,7 +25,7 @@
     :target: https://mendevi.readthedocs.io
 
 +-------------------+------------------------------------------------------------------------------------------------------------------------+
-| Binary Installer  | `PyPI <https://pypi.org/project/mendevi>`_                                                                              |
+| Binary Installer  | `PyPI <https://pypi.org/project/mendevi>`_                                                                             |
 +-------------------+------------------------------------------------------------+-----------------------------------------------------------+
 | Source repository | `Inria GitLab <https://gitlab.inria.fr/rrichard/mendevi>`_ | `GitHub Mirror <https://github.com/robinechuca/mendevi>`_ |
 +-------------------+------------------------------------------------------------+-----------------------------------------------------------+
