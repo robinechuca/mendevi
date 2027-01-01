@@ -406,11 +406,9 @@ Clean
 -----
 
 .. caution::
-
     This step **deletes all working files** and must be run at the very end.
 
 .. code:: shell
-
     cd $HOME/bin
     # clean files and copy
     rm -rf $HOME/{.cargo,.cmake,.rustup,ffmpeg_build,ffmpeg_sources}
