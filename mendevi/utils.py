@@ -16,6 +16,7 @@ import pathlib
 import pickle
 import re
 import shutil
+import subprocess
 import tempfile
 import typing
 lazy from fractions import Fraction
@@ -111,20 +112,33 @@ def compute_video_hash(
 @contextlib.contextmanager
 def cp_shm(file: pathlib.Path, threshold: float) -> pathlib.Path:
     """Copy the file into /dev/shm is there is enougth free space, otherwise in /tmp."""
+    # preparation verifications
     assert isinstance(file, pathlib.Path), file.__class__.__name__
     assert file.exists(), file
     shm = pathlib.Path("/dev/shm")
     tmp = pathlib.Path(tempfile.gettempdir())
+
+    # ensure /tmp is not in ram
+    fsys = subprocess.run(["stat", "-f", "-c", "%T", str(tmp)], capture_output=True, check=True)
+    if fsys.stdout.strip() == b"tmpfs":  # if /tmp is in ram
+        tmp = file.parent
+
+    # try to copy in the write local directory (ram or hardisk)
     file_copy = None
     if (
         file.parts[:len(shm.parts)] != shm.parts  # avoid copy to the same device
         and shutil.disk_usage(shm).free > threshold * file.stat().st_size
     ):
         file_copy = shm / file.name
-        shutil.copy(file, file_copy)
-    elif file.parts[:len(tmp.parts)] != tmp.parts:
+        try:
+            shutil.copy(file, file_copy)
+        except OSError:  # No space left on device
+            file_copy = None
+    if file_copy is None and file.parts[:len(tmp.parts)] != tmp.parts:
         file_copy = tmp / file.name
         shutil.copy(file, file_copy)
+
+    # clean the file
     try:
         yield file_copy or file
     finally:

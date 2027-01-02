@@ -1,5 +1,4 @@
 .. rst syntax: https://deusyss.developpez.com/tutoriels/Python/SphinxDoc/
-.. version conv: https://peps.python.org/pep-0440/
 
 ***************************************************************
 **Me**\asures of **En**\coding and **De**\coding of **Vi**\deos
