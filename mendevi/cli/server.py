@@ -69,6 +69,7 @@ def _insert_update(
 class Handler(http.server.BaseHTTPRequestHandler):
     """Process one request."""
 
+    timeout = 600  # 10 minutes
     database = None
 
     def do_POST(self) -> None:
@@ -97,6 +98,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(reply)
 
 
+class Server(http.server.ThreadingHTTPServer):
+    """Change the default setting of the server."""
+
+    request_queue_size = 64
+    daemon_threads = True
+
+
 @click.command
 @click.option("-d", "--database", type=click.Path(), help="The database path.")
 @click.option("-n", "--name", type=str, default=DEFAULT_NAME, help="The server name.")
@@ -109,6 +117,6 @@ def main(database: str | None = None, name: str = DEFAULT_NAME, port: int = DEFA
         prt.print(f"port      : {port}")
 
         handler = type("Handler", (Handler,), {"database": database})
-        with http.server.ThreadingHTTPServer((name, port), handler) as httpd:
+        with Server((name, port), handler) as httpd:
             prt.print("the server is listening")
             httpd.serve_forever()

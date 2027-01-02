@@ -8,6 +8,7 @@ import pathlib
 import torch
 import tqdm
 
+from mendevi.download.model import try_get_model
 from .base import Model
 
 
@@ -95,6 +96,7 @@ class _TorchNN(torch.nn.Module):
         self._load_name = name
         cachedir = pathlib.Path.home() / ".cache" / "mendevi"
         weights = (cachedir / name).with_suffix(".pk.xz")
+        try_get_model(weights.name)
         if weights.exists():
             self.__dict__ = Model.load(weights).__dict__
 

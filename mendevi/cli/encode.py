@@ -230,7 +230,7 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     "-q", "--quality",
     type=FloatParamType(),
     multiple=True,
-    help="The quality for each encoder, 0.0 for the best, 1.0 for the worst",
+    help="The quality for each encoder, 0.0 for the best, 1.0 for the worst.",
 )
 @click.option(
     "-n", "--points",

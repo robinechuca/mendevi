@@ -18,6 +18,7 @@ from mendevi.utils import to_jsonisable
 from .parse import parse_expr, parse_videos_database
 
 DEFAULT_LOSS = "(psnr-40)**2"
+DEFAULT_MODEL = "compress"
 NAMES_DOC = "        ".join(
     f"* {n}: {get_extractor(n).legend}.\n" for n in LABELS
 )
@@ -39,6 +40,8 @@ loss : str, default={DEFAULT_LOSS!r}
     The Python expression of the loss function, ie the criteria you want to minimize.
     It can involved the following variables:
         {NAMES_DOC}
+model : str, default={DEFAULT_MODEL!r}
+    The name of the model used.
 urls : tuple[str], default={URLS}
     These are the URLs of the various servers that collect the results of this process
     to build a large collaborative dataset.
@@ -52,6 +55,12 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     assert isinstance(kwargs["loss"], str), kwargs["y"].__class__.__name__
     assert kwargs["loss"], "you must provide the -loss option"
     parse_expr(kwargs["loss"], prt, "loss      ")
+
+    # model
+    assert "model" in kwargs, sorted(kwargs)
+    assert isinstance(kwargs["model"], str), kwargs["model"].__class__.__name__
+    assert kwargs["model"], "you must provide the -model option"
+    prt.print(f"model     : {kwargs['model']!r}")
 
     # url
     assert isinstance(kwargs["url"], tuple), kwargs["url"].__class__.__name__
@@ -67,6 +76,12 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     type=str,
     default=DEFAULT_LOSS,
     help="The discriminating criterion for color.",
+)
+@click.option(
+    "-m", "--model",
+    type=str,
+    default=DEFAULT_MODEL,
+    help="The name of the model used."
 )
 @click.option(
     "-u", "--url",
@@ -97,7 +112,10 @@ def main(videos: tuple[str], database: str | None = None, **kwargs: dict) -> Non
             ],
             output_labels=pred_vars,
             aggregation=[],
+            weights=kwargs["model"],
         )
+        if not model.is_fit():
+            model.fit(database, table="t_enc_encode")
 
     # perform all reencoding
     for i, video in enumerate(sorted(videos)):
@@ -131,6 +149,17 @@ def main(videos: tuple[str], database: str | None = None, **kwargs: dict) -> Non
                             "the submitted values are identical to those already in the server",
                         )
 
+            # 2 step, predict the cmd
+            from mendevi.models import Solver
+            import ipdb; ipdb.set_trace()
+            solver = Solver(
+                model,
+                loss=kwargs["loss"],
+                grid={k: [v] for k, v in vid_kwargs.items()}
+            )
+            tested_combinations, loss, cmd = solver.solve(
+                video,
+                encoder=["libx264", "libsvtav1"],
+                return_cmd=True,
+            )
 
-            # # 2 step, predict the cmd
-            # raise NotImplementedError
