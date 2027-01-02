@@ -7,7 +7,7 @@ import pathlib
 import re
 
 from .decompress import decompress
-from .torrent_finder import get_torrent
+from .finder import get_file
 from .transmission import add_torrent
 
 
@@ -48,4 +48,4 @@ def retrive_file(file: pathlib.Path | str) -> pathlib.Path:
         return retrive_file(add_torrent(prev_prev_file))
 
     # general case
-    return retrive_file(get_torrent(prev_prev_file.name))
+    return retrive_file(get_file(prev_prev_file.name))

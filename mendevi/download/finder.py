@@ -12,7 +12,7 @@ lazy from context_verbose import Printer
 from mendevi.utils import get_project_root
 
 
-def get_torrent(name: str) -> pathlib.Path:
+def get_file(name: str) -> pathlib.Path:
     """Retrieve a torrent from its full name.
 
     Parameters
@@ -40,7 +40,7 @@ def get_torrent(name: str) -> pathlib.Path:
         return file
 
     # look on the local cloned mendevi git
-    local = {p.name: p for p in probe_local_torrent()}
+    local = {p.name: p for p in probe_local_files()}
     if name in local:
         # copy in mendevi cachedir for transmission permission
         shutil.copy(local[name], cachedir / name)
@@ -50,7 +50,7 @@ def get_torrent(name: str) -> pathlib.Path:
     with Printer(f"Download {name!r}...", color="green") as prt:
         # look avalable list
         prt.print("get url")
-        online = probe_online_torrent()
+        online = probe_online_files()
         if name not in online:
             msg = f"{name!r} not in {', '.join(sorted(set(local) | set(online)))}"
             raise KeyError(msg)
@@ -69,7 +69,7 @@ def get_torrent(name: str) -> pathlib.Path:
     return file
 
 
-def probe_online_torrent() -> dict[str, str]:
+def probe_online_files() -> dict[str, str]:
     """Search on GitLab online for the names of available torrents.
 
     Returns
@@ -80,8 +80,8 @@ def probe_online_torrent() -> dict[str, str]:
     Examples
     --------
     >>> from pprint import pprint
-    >>> from mendevi.download.torrent_finder import probe_online_torrent
-    >>> pprint(sorted(probe_online_torrent()))
+    >>> from mendevi.download.finder import probe_online_files
+    >>> pprint(sorted(probe_online_files()))
     ['colorspace.db.xz.torrent',
      'crf_vs_cbr_vs_qp.db.xz.torrent',
      'ctc.db.xz.torrent',
@@ -97,18 +97,18 @@ def probe_online_torrent() -> dict[str, str]:
     """
     url = (
         "https://gitlab.inria.fr/api/v4/projects/rrichard%2Fmendevi/repository/tree"
-        "?path=dataset&per_page=100"
+        "?path=datat&per_page=100"
     )
     req = requests.get(url, timeout=60)
     req.raise_for_status()
     all_files = req.json()
     return {
         f["name"]: f"https://gitlab.inria.fr/rrichard/mendevi/-/raw/main/{f['path']}"
-        for f in all_files if f["name"].endswith(".torrent")
+        for f in all_files
     }
 
 
-def probe_local_torrent() -> set[pathlib.Path]:
+def probe_local_files() -> set[pathlib.Path]:
     """Search for the names of locally accessible torrents (if the mendevi repository is cloned).
 
     Returns
@@ -119,8 +119,8 @@ def probe_local_torrent() -> set[pathlib.Path]:
     Examples
     --------
     >>> from pprint import pprint
-    >>> from mendevi.download.torrent_finder import probe_local_torrent
-    >>> pprint(sorted(t.name for t in probe_local_torrent()))
+    >>> from mendevi.download.finder import probe_local_files
+    >>> pprint(sorted(t.name for t in probe_local_files()))
     ['colorspace.db.xz.torrent',
      'crf_vs_cbr_vs_qp.db.xz.torrent',
      'ctc.db.xz.torrent',
@@ -134,4 +134,4 @@ def probe_local_torrent() -> set[pathlib.Path]:
     >>>
 
     """
-    return set((get_project_root().parent / "dataset").glob("*.torrent"))
+    return set((get_project_root().parent / "data").glob("**/*"))

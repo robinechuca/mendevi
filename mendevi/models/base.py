@@ -29,7 +29,7 @@ from mendevi.database.create import create_database, is_sqlite
 from mendevi.database.extract import SqlLinker
 from mendevi.database.meta import ALIAS, Scale, get_extractor, merge_extractors
 from mendevi.download.decapsulation import retrive_file
-from mendevi.download.model import try_get_model
+from mendevi.download.finder import get_file
 from mendevi.exceptions import RejectError
 from mendevi.probe import probe_and_store
 from mendevi.utils import compute_video_hash
@@ -300,7 +300,10 @@ class Model(metaclass=MetaModel):
             cachedir = pathlib.Path.home() / ".cache" / "mendevi"
             cachedir.mkdir(mode=0o777, parents=True, exist_ok=True)
             self._weights = (cachedir / kwargs["weights"]).with_suffix(".pk.xz")
-            try_get_model(self._weights.name)  # copy to cache or download frm repos
+            try:
+                get_file(self._weights.name)
+            except KeyError:
+                pass
             if self._weights.exists():
                 self.__dict__ = self.load(self._weights).__dict__
 
