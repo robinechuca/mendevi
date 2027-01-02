@@ -248,7 +248,7 @@ class Model(metaclass=MetaModel):
         )
         # check input_labels
         input_labels = kwargs.get("input_labels", [])
-        assert hasattr(input_labels, "__iter__"), input_labels.__class__.__name__
+        assert isinstance(input_labels, typing.Iterable), input_labels.__class__.__name__
         input_labels = list(input_labels)
         assert input_labels, "input must be not empty"
         assert all(isinstance(lab, str) and lab in LABELS for lab in input_labels), \
@@ -257,7 +257,7 @@ class Model(metaclass=MetaModel):
 
         # check output_labels
         output_labels = kwargs.get("output_labels", [])
-        assert hasattr(output_labels, "__iter__"), output_labels.__class__.__name__
+        assert isinstance(output_labels, typing.Iterable), output_labels.__class__.__name__
         output_labels = list(output_labels)
         assert output_labels, "output must be not empty"
         assert all(isinstance(lab, str) and lab in LABELS for lab in output_labels), \
@@ -272,7 +272,7 @@ class Model(metaclass=MetaModel):
                 if get_extractor(lbl, safe=False).scale == Scale.DISCRETE
             ]
         else:
-            assert hasattr(self._aggreg, "__iter__"), self._aggreg
+            assert isinstance(self._aggreg, typing.Iterable), self._aggreg
             self._aggreg = list(self._aggreg)
             assert all(isinstance(lbl, str) for lbl in self._aggreg), self._aggreg
             assert all(lbl in input_labels for lbl in self._aggreg), self._aggreg
@@ -516,6 +516,8 @@ class Model(metaclass=MetaModel):
 
     def extract_video_props(
         self, video: pathlib.Path | str, database: pathlib.Path | str | None = None,
+        *,
+        return_raw: bool = False,
     ) -> dict[str]:
         """Excerpt from the video, useful settings for the model.
 
@@ -525,6 +527,8 @@ class Model(metaclass=MetaModel):
             The path to the video whose behavior we want to ``predict``.
         database : pathlike, default=/tmp/model.db
             The location of the dataset. It is used b :py:func:`mendevi.probe.probe_and_store`.
+        return_raw : boolean, default = False
+            If set to True, also return the new line in the tab t_vid_video of the database.
 
         Returns
         -------
@@ -541,6 +545,7 @@ class Model(metaclass=MetaModel):
 
         video = pathlib.Path(video).expanduser()
         assert video.exists(), video
+        assert isinstance(return_raw, bool), return_raw.__class__.__name__
 
         # 1) creation of the database
         database = (
@@ -555,7 +560,13 @@ class Model(metaclass=MetaModel):
         atom_names, _ = merge_extractors(set(self._input_labels), return_callable=False)
         probe_kwargs = {
             metric: metric in atom_names for metric in (
-                "rms_sobel", "rms_time_diff", "spatial_dct", "tc_dct", "temporal_dct", "uvq",
+                "brisque",
+                "rms_sobel",
+                "rms_time_diff",
+                "spatial_dct",
+                "tc_dct",
+                "temporal_dct",
+                "uvq",
             )
         } | {"ref": {}}  # required by probe_and_store (for comparative metrics)
 
@@ -581,8 +592,12 @@ class Model(metaclass=MetaModel):
         _, line_extractor = merge_extractors(input_labels, return_callable=True)
         with sqlite3.connect(f"file:{database}?mode=ro&immutable=1", uri=True) as conn:
             conn.row_factory = sqlite3.Row
-            raw = conn.execute("SELECT * FROM t_vid_video WHERE vid_id = ?", (vid_id,)).fetchone()
-            return line_extractor(dict(raw))
+            raw = dict(
+                conn.execute("SELECT * FROM t_vid_video WHERE vid_id = ?", (vid_id,)).fetchone(),
+            )
+            if return_raw:
+                return line_extractor(raw), raw
+            return line_extractor(raw)
 
     def fit(
         self,

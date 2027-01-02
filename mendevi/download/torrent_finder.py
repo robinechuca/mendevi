@@ -6,7 +6,7 @@
 import pathlib
 import shutil
 
-import requests
+lazy import requests
 lazy from context_verbose import Printer
 
 from mendevi.utils import get_project_root

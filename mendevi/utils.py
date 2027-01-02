@@ -3,7 +3,6 @@
 
 """Provide simple tools."""
 
-import base64
 import contextlib
 import functools
 import hashlib
@@ -19,6 +18,7 @@ import shutil
 import subprocess
 import tempfile
 import typing
+lazy import base64
 lazy from fractions import Fraction
 
 import tqdm
@@ -179,6 +179,38 @@ def filecache(func: typing.Callable) -> typing.Callable:
     return cached_func
 
 
+def from_jsonisable(data: object) -> object:
+    """Layer to deserialize json compatible into the original.
+
+    Bijection of :py:func:`mendevi.utils.to_jsonisable`.
+
+    Examples
+    --------
+    >>> import json
+    >>> from mendevi.utils import from_jsonisable, to_jsonisable
+    >>> from_jsonisable(json.loads(json.dumps(to_jsonisable(b"binary"))))
+    b'binary'
+    >>> from_jsonisable(json.loads(json.dumps(to_jsonisable([b"binary"]))))
+    [b'binary']
+    >>> from_jsonisable(json.loads(json.dumps(to_jsonisable([[b"binary"]]))))
+    [[b'binary']]
+    >>> from_jsonisable(json.loads(json.dumps(to_jsonisable({"key": b"binary"}))))
+    {'key': b'binary'}
+    >>> from_jsonisable(json.loads(json.dumps(to_jsonisable({"key": [{"key": [b"binary"]}]}))))
+    {'key': [{'key': [b'binary']}]}
+    >>>
+
+    """
+    match data:
+        case dict():
+            if len(data) == 1 and next(iter(data)) == "__base64__":
+                return base64.b64decode(data["__base64__"].encode())
+            return {k: from_jsonisable(v) for k, v in data.items()}
+        case list():
+            return list(map(from_jsonisable, data))
+    return data
+
+
 @functools.cache
 def get_pix_fmt(*args: tuple) -> str:
     """Alias to cutcutcodec func."""
@@ -281,9 +313,22 @@ def signature_to_hash(signature: str) -> bytes:
         return bytes.fromhex(signature)
 
 
-def unfold_video_files(
-    paths: typing.Iterable[PATHLIKE],
-) -> typing.Iterable[pathlib.Path]:
+def to_jsonisable(data: object) -> object:
+    """Layer to serialize binary into a json compatible way.
+
+    Bijection of :py:func:`mendevi.utils.from_jsonisable`.
+    """
+    match data:
+        case bytes() | bytearray():
+            return {"__base64__": base64.b64encode(data).decode()}
+        case dict():
+            return {k: to_jsonisable(v) for k, v in data.items()}
+        case list() | tuple():
+            return list(map(to_jsonisable, data))
+    return data
+
+
+def unfold_video_files(paths: typing.Iterable[PATHLIKE]) -> typing.Iterable[pathlib.Path]:
     """Explore recursively the folders to find the video path.
 
     Parameters
@@ -297,7 +342,7 @@ def unfold_video_files(
         The path of the video.
 
     """
-    assert hasattr(paths, "__iter__"), paths.__class__.__name__
+    assert isinstance(paths, typing.Iterable), paths.__class__.__name__
     for path_general in paths:
         path = pathlib.Path(path_general).expanduser()
         if path.is_file():

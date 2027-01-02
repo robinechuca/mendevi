@@ -6,11 +6,14 @@
 import pathlib
 
 import click
+lazy import requests
 lazy from context_verbose import Printer
 
 from mendevi.cst.labels import LABELS
+from mendevi.cst.urls import URLS
 from mendevi.database.meta import extract_names, get_extractor
 from mendevi.models.nn import DNN
+from mendevi.utils import to_jsonisable
 
 from .parse import parse_expr, parse_videos_database
 
@@ -36,7 +39,9 @@ loss : str, default={DEFAULT_LOSS!r}
     The Python expression of the loss function, ie the criteria you want to minimize.
     It can involved the following variables:
         {NAMES_DOC}
-
+urls : tuple[str], default={URLS}
+    These are the URLs of the various servers that collect the results of this process
+    to build a large collaborative dataset.
 """
 
 
@@ -48,6 +53,11 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     assert kwargs["loss"], "you must provide the -loss option"
     parse_expr(kwargs["loss"], prt, "loss      ")
 
+    # url
+    assert isinstance(kwargs["url"], tuple), kwargs["url"].__class__.__name__
+    assert all(isinstance(u, str) for u in kwargs["url"]), kwargs["url"]
+    prt.print(f"urls      : {', '.join(kwargs['url'])}")
+
 
 @click.command(help=DOCSTRING)
 @click.argument("videos", nargs=-1, type=click.Path())
@@ -57,6 +67,13 @@ def _parse_args(prt: Printer, kwargs: dict) -> None:
     type=str,
     default=DEFAULT_LOSS,
     help="The discriminating criterion for color.",
+)
+@click.option(
+    "-u", "--url",
+    type=str,
+    default=[URLS],
+    multiple=True,
+    help="The url of the server to send the data.",
 )
 def main(videos: tuple[str], database: str | None = None, **kwargs: dict) -> None:
     """See docstring at DOCSTRING."""
@@ -86,10 +103,34 @@ def main(videos: tuple[str], database: str | None = None, **kwargs: dict) -> Non
     for i, video in enumerate(sorted(videos)):
         with Printer(f"Compress {i+1}/{len(videos)}...", color="cyan") as prt:
             # 1 step, probe the video to be reencoded
-            vid_kwargs = model.extract_video_props(video, database)
+            vid_kwargs, raw_sql = model.extract_video_props(video, database, return_raw=True)
             for param, value in vid_kwargs.items():
                 prt.print(f"{param:<{max(map(len, vid_kwargs))}}: {value}")
             prt.print_time()
+            # send collected data to servers
+            for url in kwargs["url"]:
+                with Printer(f"Send data to {url}...", color="pink"):
+                    try:
+                        response: requests.Response = requests.post(
+                            url, json={"table": "t_vid_video", "line": to_jsonisable(raw_sql)},
+                        )
+                    except requests.exceptions.ConnectionError:
+                        prt.print("failed to establish a connection to the server")
+                    else:
+                        prt.print_time()
+                        prt.print(f"receved code: {response.status_code}")
+                        reply = response.json()
+                        prt.print(
+                            "the server just created a new row"
+                            if reply["is_new"] else
+                            "the server just updated an existing row",
+                        )
+                        prt.print(
+                            f"the updated fields are: {', '.join(reply['fields'])}"
+                            if reply["fields"] else
+                            "the submitted values are identical to those already in the server",
+                        )
+
 
             # # 2 step, predict the cmd
             # raise NotImplementedError

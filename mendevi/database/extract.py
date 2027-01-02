@@ -11,7 +11,7 @@ import re
 import typing
 
 import numpy as np
-import orjson
+lazy import orjson
 
 from mendevi.cst.profiles import PROFILES
 from mendevi.database.serialize import binary_to_list, binary_to_tensor

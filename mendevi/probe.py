@@ -10,9 +10,9 @@ import pathlib
 import sqlite3
 
 import numpy as np
-import orjson
 from flufl.lock import Lock, NotLockedError
 lazy import cutcutcodec
+lazy import orjson
 lazy from context_verbose import Printer
 
 from mendevi.database.serialize import list_to_binary
@@ -42,9 +42,7 @@ def _fill_vid_table(
     """Complete the table t_vid_video."""
     # get actual informations
     lock_conn = open_ro(database, lock_conn)
-    prop = lock_conn[1].execute(
-        "SELECT * FROM t_vid_video WHERE vid_id=?", (vid_id,),
-    ).fetchone()
+    prop = lock_conn[1].execute("SELECT * FROM t_vid_video WHERE vid_id=?", (vid_id,)).fetchone()
     prop = {} if prop is None else dict(prop)
 
     # missing fields
@@ -124,7 +122,7 @@ def _fill_vid_table(
                 f"UPDATE t_vid_video SET {', '.join(f'{k}=?' for k in fields)} "
                 "WHERE vid_id=?"
             ),
-            [prop[k] for k in fields] + [vid_id],
+            [*(prop[k] for k in fields), vid_id],
         )
     return None
 

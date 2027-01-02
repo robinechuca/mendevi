@@ -11,8 +11,8 @@ import time
 
 import context_verbose as cv
 import numpy as np
-import orjson
 from flufl.lock import Lock, NotLockedError
+lazy import orjson
 
 from mendevi.measures import Activity
 from mendevi.measures.context import full_context

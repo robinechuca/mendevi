@@ -46,7 +46,7 @@ def fill_violin(
 
     """
     # verifications
-    assert hasattr(models, "__iter__"), models.__class__.__name__
+    assert isinstance(models, typing.Iterable), models.__class__.__name__
     assert all(isinstance(m, Model) for m in models), models
     assert isinstance(fig, figure.Figure | figure.SubFigure), fig.__class__.__name__
 

@@ -14,7 +14,7 @@ import threading
 import time
 
 import numpy as np
-import requests
+lazy import requests
 
 GOOD_REQ_STATUS = 200
 MARGIN = 2.0  # request for thicker interval than requieres (in seconds)

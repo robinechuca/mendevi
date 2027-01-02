@@ -7,9 +7,9 @@ import pathlib
 import sqlite3
 
 import click
-import orjson
 import tqdm
 lazy import cutcutcodec
+lazy import orjson
 lazy from context_verbose import Printer
 
 from mendevi.database.meta import merge_extractors

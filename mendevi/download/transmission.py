@@ -8,8 +8,8 @@ import pathlib
 import subprocess
 import time
 
-import orjson
 import tqdm
+lazy import orjson
 lazy from context_verbose import Printer
 
 

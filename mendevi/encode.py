@@ -14,9 +14,9 @@ import sqlite3
 import uuid
 
 import numpy as np
-import orjson
 from flufl.lock import Lock, NotLockedError
 lazy import cutcutcodec
+lazy import orjson
 lazy from context_verbose import Printer
 
 from mendevi.cmd import CmdFFMPEG, apply_callback
